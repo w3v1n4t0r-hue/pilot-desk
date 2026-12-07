@@ -64,8 +64,7 @@ function applyShell(dir){
     if(e.isDirectory()) applyShell(p);
     else if(e.name.endsWith('.html')) {
       const route = '/'+path.relative(target,p).split(path.sep).join('/');
-      const html = sharedShell(fs.readFileSync(p,'utf8'),route)
-        .replace(/<a\b[^>]*\bhref=["']\/metar-decoder\.html(?:[?#][^"']*)?["'][^>]*>[\s\S]*?<\/a>/gi, '');
+      const html = sharedShell(fs.readFileSync(p,'utf8'),route);
       fs.writeFileSync(p,addCalculatorAccess(html,route));
     }
   }

@@ -4,7 +4,7 @@ const path=location.pathname,home=path==='/'||path==='/index.html',calc=path.sta
 const APP_PATHS=new Set([
   '/planner.html','/airport.html','/route-planner.html','/flights.html','/flight-brief.html',
   '/aircraft.html','/weather.html','/procedures.html','/poh-chart-studio.html','/checklist-trainer.html',
-  '/flight-planning-workspace.html','/weight-balance.html','/e6b-flight-computer.html','/metar-decoder.html',
+  '/flight-planning-workspace.html','/weight-balance.html','/e6b-flight-computer.html',
   '/flight-training.html','/history.html','/account.html'
 ]);
 const qs=(s,r=document)=>r.querySelector(s),qsa=(s,r=document)=>[...r.querySelectorAll(s)];

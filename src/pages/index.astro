@@ -14,7 +14,7 @@ import HomePlans from '../components/HomePlans.astro';
   <script slot="head" is:inline>document.documentElement.classList.add('hp-enhance');</script>
   <nav class="home-flight-entry" aria-label="Flight planning shortcuts">
     <div class="home-flight-entry-inner">
-      <div>
+      <div class="home-flight-summary">
         <strong data-home-flight-title>Route planner</strong>
         <span data-home-flight-storage hidden>Saved in this browser</span>
       </div>
@@ -36,13 +36,12 @@ import HomePlans from '../components/HomePlans.astro';
     max-width: var(--pd-shell-width);
     margin-inline: auto;
     padding: .625rem clamp(1rem, 3vw, 1.75rem);
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: .5rem 1rem;
   }
-  .home-flight-entry-inner > div:first-child { min-width: 0; }
+  .home-flight-summary { min-width: 0; }
   .home-flight-entry strong {
     display: block;
     color: var(--pd-text);
@@ -66,6 +65,9 @@ import HomePlans from '../components/HomePlans.astro';
     font-size: var(--pd-type-label);
   }
   .home-flight-actions a[data-home-saved-flights] { color: var(--pd-soft); }
+  @media (max-width: 520px) {
+    .home-flight-entry-inner { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 
 <script>

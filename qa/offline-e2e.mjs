@@ -16,7 +16,12 @@ await context.route('https://esm.sh/@supabase/supabase-js@2.57.4', route=>route.
       session = next;
       for (const listener of listeners) listener(event, session);
     };
-    return { auth: {
+    const query = {
+      select: () => query, update: () => query, eq: () => query, order: () => query, limit: () => query,
+      maybeSingle: async () => ({ data: { display_name: 'Test Pilot', home_airport: 'KGFK' }, error: null }),
+      then: resolve => Promise.resolve({ data: [], error: null }).then(resolve)
+    };
+    return { from: () => query, auth: {
       getSession: async () => ({ data: { session }, error: null }),
       onAuthStateChange(listener) {
         listeners.add(listener);
@@ -130,6 +135,25 @@ try{
       navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
     });
   });
+
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(`${base}/account.html`,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof window.qaAuthEvent==='function');
+  await page.evaluate(()=>window.qaAuthEvent('SIGNED_IN',{user:{id:'settings-e2e-pilot',email:'pilot@example.test'}}));
+  await page.locator('#settings-profile').waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#pdHomeAirport')?.value==='KGFK');
+  check(!(await page.locator('#settings-data').isVisible()),'Account opened with an inactive settings panel visible');
+  await page.getByRole('navigation',{name:'Account settings'}).getByRole('link',{name:'Sign-in & security'}).click();
+  await page.locator('#settings-security').waitFor({state:'visible'});
+  check(await page.locator('#pdChangePassword').isVisible(),'Password reset is missing from Security');
+  await page.getByRole('navigation',{name:'Account settings'}).getByRole('link',{name:'Data & backups'}).click();
+  await page.locator('#settings-data').waitFor({state:'visible'});
+  check(await page.locator('#pdCloudBackup').isVisible(),'Device backup is missing from Data & backups');
+  check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Account settings overflow the mobile viewport');
+  await page.evaluate(()=>window.qaAuthEvent('SIGNED_OUT',null));
+  await page.locator('#pdSignedOut').waitFor({state:'visible'});
+  await page.goto(`${base}/weather.html`,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof window.qaAuthEvent==='function');
 
   const cachedBeforeVisit=await page.evaluate(async route=>{
     const names=(await caches.keys()).filter(name=>name.startsWith('pilotdesk-'));

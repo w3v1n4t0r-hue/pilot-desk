@@ -83,3 +83,124 @@
 @media(max-width:620px){.pd-account-shell{padding:16px 14px 56px}.pd-account-card{padding:16px}.pd-account-hero h1{font-size:clamp(30px,8vw,40px)}.pd-account-layout{gap:14px;margin-top:18px}.pd-user-head{align-items:flex-start}.pd-user-head .pd-auth-btn{min-width:88px}}
 
 @media(max-width:620px){.pd-account-field input,.pd-account-field select{min-width:0;box-sizing:border-box}.pd-user-head{flex-wrap:wrap}.pd-user-id,.pd-user-id>div{min-width:0}.pd-user-id span{overflow-wrap:anywhere}.pd-account-actions button,.pd-account-actions a{white-space:normal;max-width:100%}}
+
+
+/* Signed-in settings use the shared PilotDesk shell and control tokens. */
+.pd-account-shell .pd-account-hero,
+.pd-account-shell .pd-account-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pd-account-layout:has(#pdSignedIn.pd-account-hidden) {
+  max-width: 760px;
+}
+
+.pd-account-layout:has(#pdSignedIn:not(.pd-account-hidden)) > .pd-account-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  clip-path: none;
+}
+
+.pd-settings {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: var(--pd-space-section);
+}
+
+.pd-settings-nav {
+  display: grid;
+  align-content: start;
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: var(--pd-space-panel);
+}
+
+.pd-settings-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--muted);
+  border-inline-start: 2px solid transparent;
+  text-decoration: none;
+}
+
+.pd-settings-nav a:hover,
+.pd-settings-nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--panel);
+}
+
+.pd-settings-nav a[aria-current="page"] {
+  border-inline-start-color: var(--pd-blue);
+}
+
+.pd-settings-content { min-width: 0; }
+.pd-settings-panel[hidden] { display: none !important; }
+.pd-settings-panel > h2 {
+  padding-block-end: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(22px, 2.8vw, 32px);
+}
+
+.pd-settings-session {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pd-settings-profile-row,
+.pd-settings-row,
+#pdProfileForm > .pd-account-field {
+  display: grid;
+  grid-template-columns: minmax(104px, 160px) minmax(0, 480px);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pd-settings-profile-row .pd-account-field { margin: 0; }
+.pd-settings-row { overflow-wrap: anywhere; }
+.pd-settings-profile-row .pd-user-avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.pd-settings-profile-row img { width: 100%; height: 100%; object-fit: cover; }
+.pd-settings-panel .pd-account-field :is(input, select) {
+  background: var(--panel) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+}
+
+.pd-settings-panel .pd-task-options { margin-block: 16px; }
+.pd-settings-panel .pd-account-actions { margin-block-start: 16px; }
+.pd-settings-subheading { font-weight: 700; }
+.pd-settings-delete { padding-block: 16px; border-top: 1px solid var(--line); }
+.pd-settings-delete .danger { color: var(--pd-danger); }
+
+@media (max-width: 700px) {
+  .pd-settings { grid-template-columns: 1fr; gap: 18px; }
+  .pd-settings-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 0 10px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pd-settings-profile-row,
+  .pd-settings-row,
+  #pdProfileForm > .pd-account-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

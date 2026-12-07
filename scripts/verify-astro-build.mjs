@@ -41,6 +41,24 @@ for (const marker of ['data-pd-astro-native="1"', 'pdToolDirectorySearch', 'pdTo
 }
 if (fs.existsSync(path.join(dist, 'api'))) failures.push('api/ must remain a Vercel function source, not a public build artifact');
 
+// A suspended tool can still serve old bookmarks, but its noindex URL must
+// not appear in any published sitemap, including hand-maintained ones.
+const metar = path.join(dist, 'metar-decoder.html');
+if (fs.existsSync(metar)) {
+  const html = fs.readFileSync(metar, 'utf8');
+  const robotsTags = html.match(/<meta\b[^>]*>/gi) || [];
+  const suspended = robotsTags.some(tag => /\bname=["']robots["']/i.test(tag)
+    && /\bcontent=["'][^"']*\bnoindex\b/i.test(tag));
+  if (suspended) {
+    for (const file of fs.readdirSync(dist).filter(name => /^sitemap(?:-.*)?\.xml$/.test(name))) {
+      const xml = fs.readFileSync(path.join(dist, file), 'utf8');
+      if (/<loc>\s*https:\/\/(?:www\.)?pilot-desk\.com\/metar-decoder\.html(?:[?#][^<]*)?\s*<\/loc>/i.test(xml)) {
+        failures.push(`Noindex METAR decoder must not be listed in ${file}`);
+      }
+    }
+  }
+}
+
 if (failures.length) {
   console.error('Astro build verification failed:');
   failures.forEach((failure) => console.error(` - ${failure}`));

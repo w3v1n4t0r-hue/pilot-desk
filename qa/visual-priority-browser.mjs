@@ -97,7 +97,9 @@ try{
  assert(output&&output!=='—','Numerical output must not wait for diagram motion');
  await page.waitForFunction(()=>/rotate\((1|361)\)/.test(document.querySelector('[data-wind-bearing]')?.getAttribute('transform')),null,{timeout:4000});
  assert.equal(Math.round((await angle())-before),2,'Shortest turn across north');
- await bearing.fill('');
+ await bearing.press('ControlOrMeta+a');
+ await bearing.press('Backspace');
+ assert.equal(await bearing.inputValue(),'','Clearing wind direction leaves no numeric input');
  await diagram.waitFor({state:'hidden'});
  await page.emulateMedia({reducedMotion:'reduce'});
  await inputBearing('250');
@@ -122,7 +124,8 @@ try{
    assert.equal(await row.getAttribute('data-active'),'true');
    await page.getByRole('button',{name:'Show selected leg on chart'}).click();
    await page.locator('#rpPlanningTool').waitFor({state:'hidden'});
-   assert.equal(await toggle.evaluate(el=>document.activeElement===el),true);
+   // Chromium queues the dialog close event that restores focus after hiding it.
+   await page.waitForFunction(()=>document.activeElement?.id==='rpEditorToggle',null,{timeout:2000});
    assert.equal(await page.locator('.pd-route-leg-vector').first().getAttribute('stroke'),'#e6b0ff');
    chart=await rect(map);assert(chart.height>150,'The chart stays visible under the opened editor');
    if(shots)await page.screenshot({path:path.join(shots,'planner-390.png')});

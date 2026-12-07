@@ -1,6 +1,6 @@
 importScripts('/assets/offline-precache.js');
 
-const CACHE='pilotdesk-v65';
+const CACHE='pilotdesk-v66';
 const GENERATED_CALCULATORS=Array.isArray(self.PILOTDESK_OFFLINE_CALCULATORS)?self.PILOTDESK_OFFLINE_CALCULATORS:[];
 const GENERATED_ASSETS=Array.isArray(self.PILOTDESK_OFFLINE_ASSETS)?self.PILOTDESK_OFFLINE_ASSETS:[];
 const CORE=[...new Set([
@@ -127,6 +127,13 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin){if((url.origin==='https://tiles.arcgis.com'&&url.pathname.startsWith('/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/'))||(url.origin==='https://unpkg.com'&&url.pathname.startsWith('/leaflet@1.9.4/dist/')))event.respondWith(packFirst(req));return;}
+  if(url.pathname==='/metar-decoder.html'||url.pathname==='/metar-decoder.html/'){
+    event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>new Response(
+      'METAR Decoder temporarily unavailable.',
+      {status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}}
+    )));
+    return;
+  }
   if(url.pathname==='/api/procedure-pdf'){event.respondWith(networkWithPack(req));return;}
   if(networkOnlyPath(url.pathname)) return;
   if(req.mode==='navigate'){

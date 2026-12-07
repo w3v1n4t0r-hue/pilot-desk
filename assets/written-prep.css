@@ -20,7 +20,7 @@
 }
 .pd-prep-hero-copy:before{height:1px!important;background:#85847f!important}
 .pd-prep-primary,.pd-prep-answer,.pd-prep-next,.pd-prep-resume button{
-  border-color:var(--accent)!important;background:var(--accent)!important;color:var(--bg)!important;
+  border-color:var(--accent)!important;background:var(--accent)!important;color:#061018!important;
   clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
 }
 .pd-prep-secondary{background:var(--panel2)!important;color:#efeee9!important;border-color:var(--line-hi)!important}
@@ -66,7 +66,7 @@
 /* Claude Step 5 — Written Prep is a study desk, not a game dashboard. */
 :root{--prep-accent:var(--accent)!important;--prep-blue:var(--accent)!important}
 .pd-prep-primary,.pd-prep-answer,.pd-prep-next,.pd-prep-resume button{
-  border-color:var(--accent)!important;background:var(--accent)!important;color:var(--bg)!important;clip-path:none!important
+  border-color:var(--accent)!important;background:var(--accent)!important;color:#061018!important;clip-path:none!important
 }
 .pd-prep-tracks button.active,.pd-prep-difficulty button.active{
   border-color:var(--accent)!important;background:#0a1218!important;box-shadow:inset 2px 0 0 var(--accent)!important

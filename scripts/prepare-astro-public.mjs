@@ -47,7 +47,7 @@ function addCalculatorAccess(html, route) {
       [data-calculator-locked] main, html:not([data-calculator-locked]) [data-calculator-access] { display: none !important; }
       [data-calculator-access] { max-width: var(--pd-reading-width, 820px); padding: 32px 20px; margin: auto; }
     </style><script type="module" src="/assets/calculator-access.js"></script></head>`)
-    .replace(/<main\b/i, '<section data-calculator-access aria-labelledby="calculator-access-title"><h2 id="calculator-access-title">Calculator access</h2><p aria-live="polite">Checking your PilotDesk account…</p><a class="pd-btn" href="/account.html" hidden>Sign in or create an account</a><noscript>Enable JavaScript to check your PilotDesk account.</noscript></section><main');
+    .replace(/<main\b/i, '<section data-calculator-access aria-label="Calculator access"><p aria-live="polite">Checking your PilotDesk account…</p><a class="pd-btn" href="/account.html" hidden>Sign in or create an account</a><noscript>Enable JavaScript to check your PilotDesk account.</noscript></section><main');
 }
 
 function applyShell(dir){

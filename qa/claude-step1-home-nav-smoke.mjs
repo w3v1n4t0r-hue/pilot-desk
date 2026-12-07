@@ -11,6 +11,7 @@ const siteData=read('src/data/site.mjs');
 const learnHub=read('src/pages/flight-training.astro');
 const nav=read('assets/global-nav.js');
 const navCore=read('assets/navigation-core.js');
+check(!navCore.includes('/metar-decoder.html'),'Suspended METAR Decoder is still in the mega-menu');
 const navCss=read('assets/pilotdesk-navigation-2026.css');
 const responsiveCss=read('assets/responsive-polish.css');
 const tokens=read('assets/design-tokens.css');

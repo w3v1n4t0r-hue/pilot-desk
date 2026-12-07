@@ -1,5 +1,4 @@
 /* Homepage and directory layout authority. Uses the existing shared tokens. */
-.pd-home-2026,.pd-tools-page{--accent:var(--silver);--accent-soft:rgba(217,221,224,.08);--pd-accent:var(--silver)}
 .pd-home-2026 .shell,.pd-tools-page .shell{width:min(100% - 48px,1260px)!important;max-width:1260px!important;margin-inline:auto!important;padding-top:0!important}
 .pd-home-2026 .pd-home-hero{position:relative;width:100%!important;margin:0!important;padding:88px 0 56px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important;overflow:visible!important}
 .pd-home-2026 .pd-home-hero:before{display:none!important}
@@ -10,7 +9,7 @@
 .pd-home-2026 .pd-home-hero h1 span{display:block;color:var(--silver)}
 .pd-home-2026 .pd-home-hero-copy>p{font-size:18px!important;line-height:1.65!important;max-width:460px!important;margin:0!important;color:var(--muted)!important}
 .pd-home-2026 .pd-home-hero-links{display:flex!important;flex-wrap:wrap!important;gap:12px!important;align-items:center!important;margin-top:32px!important}
-.pd-home-2026 .pd-home-hero-links>.pd-btn{min-height:48px!important;padding:0 24px!important;background:var(--silver)!important;color:#090a0c!important;border-color:var(--silver)!important;clip-path:none!important;font-weight:500!important}
+.pd-home-2026 .pd-home-hero-links>.pd-btn{min-height:48px!important;padding:0 24px!important;background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important;clip-path:none!important;font-weight:500!important}
 .pd-home-2026 .pd-home-command{display:inline-flex!important;align-items:center!important;gap:12px!important;min-height:44px!important;padding:0 12px!important;border:0!important;background:transparent!important;color:var(--text)!important;font-size:14px!important;text-decoration:none!important;cursor:pointer}
 .pd-home-2026 .pd-home-command:hover{color:var(--silver2)!important}
 .pd-home-2026 .pd-home-command kbd{font:12px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line);padding:3px 6px}

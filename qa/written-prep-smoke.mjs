@@ -32,10 +32,10 @@ ok(Boolean(standards),'FAA training standards matrix must load for Written Prep 
 
 
 ok(bankManifest.legacyGeneratedFamiliesExcluded===true,'Legacy generated question families must remain excluded from the live bank');
-ok(bankManifest.acsQuestionCount===367,`Expected 367 ACS-linked live questions; got ${bankManifest.acsQuestionCount}`);
+ok(bankManifest.acsQuestionCount===370,`Expected 370 ACS-linked live questions; got ${bankManifest.acsQuestionCount}`);
 ok(bankManifest.supplementalPtsQuestionCount===68,`Expected 68 CFII PTS questions; got ${bankManifest.supplementalPtsQuestionCount}`);
-ok(bankManifest.totalQuestionCount===504,`Expected 504 total live questions; got ${bankManifest.totalQuestionCount}`);
-const minimumByTrack={ppl:93,ira:68,cpl:67,cfi:70,cfii:68,atp:69,foi:69};
+ok(bankManifest.totalQuestionCount===507,`Expected 507 total live questions; got ${bankManifest.totalQuestionCount}`);
+const minimumByTrack={ppl:93,ira:71,cpl:67,cfi:70,cfii:68,atp:69,foi:69};
 for(const [track,min] of Object.entries(minimumByTrack))ok(banks[track]?.length>=min,`${track.toUpperCase()} curated bank fell below ${min} questions`);
 
 for(const [track,items] of Object.entries(banks)){
@@ -79,6 +79,10 @@ ok(new Set(all.map(q=>q.prompt)).size===all.length,'Live Written Prep prompts mu
 const historicalIds=JSON.parse(read('qa/fixtures/written-prep-existing-ids.json'));
 ok(historicalIds.length===224&&new Set(historicalIds).size===224,'Historical fixture must identify all 224 existing questions');
 for(const id of historicalIds)ok(ids.has(id),`Preserve existing question ${id} so saved history and bookmarks remain connected`);
+
+const holdingBatch=banks.ira.filter(q=>q.id.startsWith('PD-IRA-HOLD-'));
+ok(holdingBatch.length===3&&holdingBatch.every(q=>q.standardCode==='IR.III.B.K1'&&q.source==='pilotdesk-curated'),'Holding release must contain three original IR.III.B.K1 items');
+ok(JSON.stringify(holdingBatch.map(q=>q.options[q.correct]))===JSON.stringify(['300° magnetic','360° magnetic, east of the inbound course.','14 NM']),'Holding answer keys must match the reviewed geometry and DME result');
 
 const exactFaa=all.filter(q=>q.source==='faa-sample-exact');
 ok(exactFaa.length>=20,`Expected at least 20 exact FAA sample items; got ${exactFaa.length}`);

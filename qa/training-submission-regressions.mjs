@@ -40,12 +40,13 @@ await test('Written Prep handler delegates one transaction and keeps private key
 });
 await test('Browser retry reuses the exact question, request ID, and choice after a lost response',async()=>{
  const source=fs.readFileSync('assets/written-prep.js','utf8'),start=source.indexOf('async function submitAnswer('),end=source.indexOf('\nfunction nextQuestion',start);
- const state={session:{id:'s',mode:'learn'},current:{id:'q1',index:0},track:'ppl',answerAttempt:null};
- const btn={},radio={disabled:false};let selected=0,requests=[],feedback;
- const context={state,crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},$:s=>s.includes(':checked')?{value:selected}:btn,$$:()=>[radio],notice:()=>{},markFeedback:f=>feedback=f,loadDashboard:()=>{},api:async body=>{requests.push(structuredClone(body));if(requests.length===1)throw new Error('response lost');return{done:false,feedback:{correct:true},nextQuestion:{id:'q2',index:1}}}};
- vm.runInNewContext(source.slice(start,end)+';globalThis.submit=submitAnswer;',context);
- await context.submit({preventDefault(){}});assert.equal(btn.textContent,'RETRY SAVING ANSWER');assert.equal(radio.disabled,true);
- selected=1;await context.submit({preventDefault(){}});assert.deepEqual(requests[1],requests[0]);assert.equal(requests[1].questionId,'q1');assert.equal(feedback.selected,0);assert.equal(state.pendingNext.id,'q2');
+ const state={session:{id:'s',mode:'learn'},current:{id:'q1',index:0,total:2},track:'ppl',answerAttempt:null};
+ const btn={},radio={disabled:false},bar={style:{}},progress={setAttribute(_name,value){this.value=value}};let selected=0,requests=[],feedback;
+ const context={state,crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},$:s=>s.includes(':checked')?{value:selected}:s==='#pdPrepProgress'?progress:s==='#pdPrepProgressBar'?bar:btn,$$:()=>[radio],notice:()=>{},markFeedback:f=>feedback=f,loadDashboard:()=>{},api:async body=>{requests.push(structuredClone(body));if(requests.length===1)throw new Error('response lost');return{done:false,feedback:{correct:true},nextQuestion:{id:'q2',index:1}}}};
+ const progressSource=source.slice(source.indexOf('function renderAnsweredProgress('),source.indexOf('function renderQuestion('));
+ vm.runInNewContext(progressSource+source.slice(start,end)+';globalThis.submit=submitAnswer;',context);
+ await context.submit({preventDefault(){}});assert.equal(btn.textContent,'RETRY SAVING ANSWER');assert.equal(radio.disabled,true);assert.equal(progress.value,undefined,'A lost response must not advance displayed progress');
+ selected=1;await context.submit({preventDefault(){}});assert.deepEqual(requests[1],requests[0]);assert.equal(requests[1].questionId,'q1');assert.equal(feedback.selected,0);assert.equal(state.pendingNext.id,'q2');assert.equal(progress.value,'50');assert.equal(bar.style.width,'50%');
 });
 await test('Resuming an unsaved answer restores the locked choice and retries the same attempt',async()=>{
  const source=fs.readFileSync('assets/written-prep.js','utf8');
@@ -55,7 +56,7 @@ await test('Resuming an unsaved answer restores the locked choice and retries th
  const options={set innerHTML(_value){radios.length=0},appendChild(label){radios.push(label.input)}};
  const get=id=>{if(id.includes(':checked'))return radios.find(r=>r.checked);if(id==='#pdPrepOptions')return options;if(!elements.has(id))elements.set(id,{style:{},setAttribute(){}});return elements.get(id)};
  const context={state,crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},$:get,$$:()=>radios,document:{createElement:()=>({set innerHTML(html){this.input={value:html.match(/value="(\d+)"/)[1],checked:false,disabled:false,addEventListener(){}}}})},show(){},text(){},renderFigureRef(){},sourceLabel:()=>'',esc:s=>s,modeNames:{},difficultyNames:{},stopTimer(){},startTimer(){},notice(){},markFeedback(){},api:async body=>{requests.push(structuredClone(body));if(requests.length===1)throw new Error('offline');return{done:false,feedback:{correct:true},nextQuestion:{id:'q2',index:1}}}};
- vm.runInNewContext(extract('function renderQuestion(', '\nfunction markFeedback')+extract('async function resumeSession(', '\nfunction nextQuestion')+';globalThis.render=renderQuestion;globalThis.resume=resumeSession;globalThis.submit=submitAnswer;',context);
+ vm.runInNewContext(extract('function renderAnsweredProgress(', '\nfunction markFeedback')+extract('async function resumeSession(', '\nfunction nextQuestion')+';globalThis.render=renderQuestion;globalThis.resume=resumeSession;globalThis.submit=submitAnswer;',context);
  context.render(q);radios[0].checked=true;await context.submit({preventDefault(){}});
  await context.resume();
  assert.equal(radios[0].checked,true,'resume must display the choice the pending request will send');assert.ok(radios.every(r=>r.disabled),'a pending attempt cannot accept a different displayed choice');

@@ -26,10 +26,9 @@ const sectionDefinitions = [
   },
   {
     label: 'Weather',
-    paths: ['/weather.html', '/metar-decoder.html'],
+    paths: ['/weather.html'],
     items: [
       ['/weather.html', 'METAR & TAF', 'Current airport weather'],
-      ['/metar-decoder.html', 'METAR decoder', 'Break down an aviation weather report'],
       ['/guides/metar-taf.html', 'Read METARs & TAFs', 'Report examples and forecast changes']
     ]
   },
@@ -67,7 +66,6 @@ const featuredSearch = [
   ['Procedures', '/procedures.html', 'approach departure instrument'],
   ['Aircraft', '/aircraft.html', 'hangar profile poh'],
   ['Weather', '/weather.html', 'metar taf'],
-  ['METAR decoder', '/metar-decoder.html', 'weather decode'],
   ['Written Prep', '/written-prep.html', 'faa written ppl instrument commercial cfi atp'],
   ['Weak subjects', '/skill-gap.html', 'study weak subjects'],
   ['Flight training', '/flight-training.html', 'training checkride study'],

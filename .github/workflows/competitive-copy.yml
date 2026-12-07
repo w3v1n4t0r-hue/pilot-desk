@@ -51,6 +51,9 @@ on:
       - 'qa/competitive-copy-browser.mjs'
       - 'qa/visual-priority-browser.mjs'
       - 'qa/saved-flight-journey-browser.mjs'
+      - 'qa/cross-country-navlog-browser.mjs'
+      - 'training/cross-country-navlog.html'
+      - 'assets/cross-country-navlog.css'
       - 'assets/flight-brief.js'
       - 'assets/analytics.js'
       - '.github/workflows/competitive-copy.yml'
@@ -92,6 +95,7 @@ jobs:
           node qa/airport-panel-browser.mjs
           node qa/visual-priority-browser.mjs
           node qa/saved-flight-journey-browser.mjs
+          node qa/cross-country-navlog-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

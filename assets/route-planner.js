@@ -201,7 +201,33 @@ $('#rpRoutePack').addEventListener('click',e=>{const b=e.target.closest('[data-p
 const startParams=new URLSearchParams(location.search);
 const startFrom=(startParams.get('from')||'').trim().toUpperCase();
 const startTo=(startParams.get('to')||'').trim().toUpperCase();
-if(!startParams.has('flight')&&/^[A-Z0-9]{2,5}$/.test(startFrom)&&/^[A-Z0-9]{2,5}$/.test(startTo)){
+if(startParams.get('lesson')==='xc-navlog'&&!startParams.has('flight')){
+  // Merely opening a lesson must not replace the current draft.
+  const main=$('#main-content'),note=document.createElement('aside');
+  const banner=document.createElement('p'),load=document.createElement('button');
+  note.id='rpPracticeLesson';note.className='notice';note.setAttribute('aria-label','Fictional cross-country practice');
+  banner.textContent='Training only: fictional waypoints, wind, and fuel. Loading the sample replaces the current planner draft, not saved flights.';
+  load.type='button';load.className='utility-btn';load.textContent='Load practice route';
+  note.append(banner,load);main.prepend(note);
+  const canvas=new MutationObserver(()=>{
+    if(!document.body.classList.contains('rp-canvas-ready'))return;
+    $('#rpMap')?.closest('.rp-canvas-stage')?.before(note);
+    note.hidden=false;canvas.disconnect();
+  });
+  canvas.observe(document.body,{attributeFilter:['class']});
+  load.addEventListener('click',()=>{
+    const values={rpTas:'120',rpBurn:'10',rpWindDir:'180',rpWindSpeed:'20',rpVariation:'0'};
+    window.PilotDeskRoutePerformance?.setSettings({});
+    if($('#rpAircraft'))$('#rpAircraft').value='';
+    for(const [id,value] of Object.entries(values))$('#'+id).value=value;
+    editRoute('PRACTICE-NORTH,47.5,-98 PRACTICE-MID,47,-98 PRACTICE-SOUTH,46.5,-98');
+    const toggle=$('#rpEditorToggle');
+    if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
+    else $('#rpRoute').focus({preventScroll:true});
+    banner.textContent='Training route loaded. The waypoints, wind, and fuel inputs are fictional.';
+    load.disabled=true;
+  });
+}else if(!startParams.has('flight')&&/^[A-Z0-9]{2,5}$/.test(startFrom)&&/^[A-Z0-9]{2,5}$/.test(startTo)){
   const route=startFrom+' '+startTo;
   $('#rpRoute').value=route;
   const editor=$('#rpRouteEditor'),toggle=$('#rpEditorToggle'),workspace=$('#rpWorkspace');

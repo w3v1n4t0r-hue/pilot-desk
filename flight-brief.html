@@ -18,7 +18,9 @@
   <script defer src="/assets/site.js"></script>
   <script defer src="/assets/product-nav.js"></script>
   <script defer src="/assets/navlog-core.js"></script>
-  <script defer src="/assets/chart-symbols.js"></script><script defer src="/assets/flight-brief.js"></script>
+  <script defer src="/assets/chart-symbols.js"></script>
+  <script defer src="/assets/pro-context.js"></script>
+  <script defer src="/assets/flight-brief.js"></script>
   <script defer src="/assets/ad-config.js"></script>
   <script defer src="/assets/ads.js"></script>
 <script src="/assets/flight-store.js"></script></head>
@@ -29,6 +31,11 @@
   <section class="pd-flight-hero pd-no-print"><span class="badge">FLIGHT BRIEF</span><h1>Flight Brief</h1><p>Open a saved flight or the most recent Route Planner route. The brief rebuilds the navlog and reloads current departure and destination weather when you open it.</p></section>
   <p id="briefStatus" class="notice pd-no-print" role="status" aria-live="polite">Preparing flight brief…</p>
   <div id="briefContent" aria-live="polite"></div>
+  <section id="pdSavedBriefPro" class="info-card pd-no-print" aria-labelledby="pdSavedBriefProTitle" hidden>
+    <h2 id="pdSavedBriefProTitle">Review more than the endpoints</h2>
+    <p>PilotDesk Pro brings route-wide advisory overlays into the chart and gives you more room for saved flights and aircraft profiles. The brief above stays free.</p>
+    <a class="pd-btn secondary" href="/pricing.html?from=after-saved-brief">Compare planning features</a>
+  </section>
   <div class="ad-wrap pd-no-print"><div class="ad-label">ADVERTISEMENT</div><div class="ad-slot" data-ad-slot="content"><span>Ad space</span></div></div>
   <section class="info-card pd-no-print"><h2>What the brief includes</h2><p>The brief uses the route and planning numbers saved in your browser, then reloads current weather for the departure and destination. It is not an official weather briefing, filed flight plan, dispatch release, approved performance source, or regulatory requirement.</p><div class="source-links"><a href="/flights.html">Saved Flights</a><a href="/route-planner.html">Route Planner</a><a href="/airport.html">Airport Search</a><a href="/legal/safety.html">Safety notes</a></div></section>
 </main>

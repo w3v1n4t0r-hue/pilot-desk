@@ -5,7 +5,7 @@ const queued=Array.isArray(window.__pdTrackQueue)?window.__pdTrackQueue.slice():
 if(typeof window.va!=='function')window.va=function(){(window.vaq=window.vaq||[]).push(arguments)};
 if(typeof window.si!=='function')window.si=function(){(window.siq=window.siq||[]).push(arguments)};
 const attributionKeys=new Set(['utm_source','utm_medium','utm_campaign','utm_term','utm_content']);
-const pricingSources=new Set(['aircraft-limit','checkride-lab','chart-weather','route-brief','saved-flights','oral-exam','oral-topic','preflight-brief','route-save','study-plan','route-planner','feature']);
+const pricingSources=new Set(['aircraft-limit','checkride-lab','chart-weather','route-brief','saved-flights','oral-exam','oral-topic','preflight-brief','route-save','study-plan','route-planner','after-saved-brief','after-sample-oral','feature']);
 function redactUrl(value){
  const url=new URL(value,location.origin);
  for(const key of [...url.searchParams.keys()])if(!attributionKeys.has(key))url.searchParams.delete(key);

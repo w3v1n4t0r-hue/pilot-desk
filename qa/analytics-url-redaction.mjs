@@ -17,7 +17,10 @@ const cases = [
   ['/route-planner.html', 'KGFK'],
   ['/weather.html', 'KGFK'],
   ['/pricing.html', 'KGFK', 'direct'],
-  ['/pricing.html', 'route-planner', 'route-planner']
+  ['/pricing.html', 'route-planner', 'route-planner'],
+  ['/pricing.html', 'after-saved-brief', 'after-saved-brief'],
+  ['/pricing.html', 'after-sample-oral', 'after-sample-oral'],
+  ['/pricing.html', 'after-saved-brief-private-flight', 'direct']
 ];
 for (const [path, from, pricingSource] of cases) {
   const url = origin + path + '?' + privateParams + '&' + attribution + '&from=' + from + '#private-fragment';
@@ -68,4 +71,41 @@ for (const html of [
   assert.doesNotMatch(html, /src="\/_vercel\/(?:speed-)?insights\/script\.js"/);
 }
 assert.match(readFileSync('vercel.json', 'utf8'), /"key": "Referrer-Policy",\s*"value": "strict-origin-when-cross-origin"/);
-console.log('Analytics URL redaction checks passed.');
+// Contextual prompts never block or change an entitlement, and only have two fixed attribution sources.
+const contextJS=readFileSync('assets/pro-context.js','utf8');
+const offerIds=['pdSavedBriefPro','pdSampleOralPro'];
+const panels=Object.fromEntries(offerIds.map(id=>[id,{hidden:true}]));
+const renderEvents=new Map();
+let state={configured:null,isPro:false};
+const offerWindow={};
+vm.runInNewContext(contextJS,{
+ window:offerWindow,
+ document:{getElementById:id=>panels[id],addEventListener:(event,listener)=>renderEvents.set(event,listener)}
+});
+const offer=offerWindow.PilotDeskProContext;
+const billingChange=()=>renderEvents.get('pilotdesk:billing')();
+offer.set(offerIds[0],true);
+assert.equal(panels[offerIds[0]].hidden,true,'Missing billing must keep the prompt hidden');
+offerWindow.PilotDeskBilling={snapshot:()=>state};
+for(const [snapshot,expected] of [
+ [{configured:null,isPro:false},true],
+ [{configured:false,isPro:false},true],
+ [{configured:true,isPro:false,error:'Not available'},true],
+ [{configured:true,isPro:true},true],
+ [{configured:true,isPro:false},false]
+]){
+ state=snapshot;billingChange();
+ assert.equal(panels[offerIds[0]].hidden,expected);
+ assert.equal(panels[offerIds[1]].hidden,true,'Ineligible results never show a prompt');
+}
+offer.set(offerIds[0],false);
+offer.set(offerIds[1],true);
+assert.equal(panels[offerIds[0]].hidden,true,'Resetting a failed or repeated brief hides the offer again');
+assert.equal(panels[offerIds[1]].hidden,false);
+const briefHTML=readFileSync('flight-brief.html','utf8');
+const oralHTML=readFileSync('learn/oral-exam/index.html','utf8');
+assert.match(briefHTML,/id="briefContent"[\s\S]*id="pdSavedBriefPro"[^>]*\bhidden[\s\S]*href="\/pricing\.html\?from=after-saved-brief"/);
+assert.match(oralHTML,/id="pdOralList"[\s\S]*id="pdSampleOralPro"[^>]*\bhidden[\s\S]*href="\/pricing\.html\?from=after-sample-oral"/);
+assert.match(readFileSync('assets/flight-brief.js','utf8'),/set\('pdSavedBriefPro',Boolean\(f\.id&&dwx\.metar\?\.rawOb&&awx\.metar\?\.rawOb\)\)/);
+assert.match(readFileSync('assets/oral-exam-workbench.js','utf8'),/set\('pdSampleOralPro',accessReady&&!access\.isPro&&done>0\)/);
+console.log('Analytics URL redaction and contextual Pro checks passed.');

@@ -48,6 +48,9 @@ async function checkAccess() {
 addEventListener('online', checkAccess);
 addEventListener('offline', checkAccess);
 addEventListener('storage', event => {
-  if (event.key === grantKey && !event.newValue) checkAccess();
+  if (event.key === grantKey && !event.newValue) {
+    showSignIn('Sign in with a free PilotDesk account to use this calculator.');
+    checkAccess();
+  }
 });
 checkAccess();

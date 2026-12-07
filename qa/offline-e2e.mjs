@@ -133,6 +133,7 @@ try{
   await offlinePage.goto(`${base}${coldRoute}`,{waitUntil:'domcontentloaded',timeout:20000});
   await offlinePage.getByText('Connect to the internet and sign in once to use cached calculators offline.').waitFor();
   check(!(await offlinePage.locator('[data-calculate]').isVisible()),'unauthorized offline device could open a calculator');
+  check(await offlinePage.locator('[data-pd-worked-example]').isVisible(),'calculator gate hid the public worked example');
   await offlinePage.evaluate(()=>localStorage.setItem('pd-offline-calculator-access','granted'));
   const response=await offlinePage.goto(`${base}${coldRoute}`,{waitUntil:'domcontentloaded',timeout:20000});
   check(response?.ok(),`cold offline calculator navigation failed (${response?.status()||'no response'})`);
@@ -142,6 +143,9 @@ try{
   await offlinePage.locator('[data-calculate]').click();
   const results=(await offlinePage.locator('.result strong').allTextContents()).map(x=>x.trim());
   check(results.length>0&&results.some(x=>x&&x!=='—'),'cold offline calculator JavaScript did not produce a result');
+  await page.evaluate(()=>localStorage.removeItem('pd-offline-calculator-access'));
+  await offlinePage.getByText('Connect to the internet and sign in once to use cached calculators offline.').waitFor();
+  check(!(await offlinePage.locator('[data-calculate]').isVisible()),'revoking offline access did not lock an open calculator tab');
   check(failedRequests.length===0,`cold offline calculator had uncached same-origin requests: ${failedRequests.join(', ')}`);
 }finally{
   await context.close();

@@ -53,13 +53,6 @@ const corePages={
     training:'For flight training, choose an airport and work outward from it. Decode the weather, calculate a likely crosswind for the active runway, note field elevation for pressure or density-altitude work, and identify which procedures or airspace features deserve a closer look. That turns an airport search into a realistic planning exercise instead of an isolated database query.',
     links:'<a href="/weather.html">Aviation weather</a> · <a href="/procedures.html">FAA procedures</a> · <a href="/calculators/crosswind/">Crosswind calculator</a>'
   },
-  'metar-decoder.html':{
-    heading:'Decode the report, then interpret the flight picture',subject:'a METAR decode',
-    intro:'A METAR decoder is a learning and cross-check tool. The important skill is understanding how station, time, wind, visibility, weather, sky condition, temperature, dew point and altimeter groups fit together. Decoding each token is only the first step; the next step is deciding which pieces matter for the airport, runway, aircraft and phase of flight you are planning.',
-    checks:['Check station identifier and report time before using the observation.','Read wind direction, speed and gusts together, then compare them with runway orientation.','Distinguish visibility from ceiling and identify which cloud layers actually create a ceiling.','Treat remarks and unusual groups as reasons to consult the complete official product when needed.'],
-    training:'For practice, read the raw METAR left to right and say what each group means before revealing the decoded output. Then summarize the report in one sentence as if briefing another pilot. Finally, connect the observation to a calculation such as crosswind, pressure altitude or density altitude. That sequence turns decoding into operational understanding.',
-    links:'<a href="/guides/metar-taf.html">METAR and TAF guide</a> · <a href="/calculators/crosswind/">Crosswind calculator</a> · <a href="/calculators/density-altitude/">Density altitude calculator</a>'
-  },
   'planner.html':{
     heading:'Use the planner as a flight-planning workflow',subject:'a flight-planning workflow',
     intro:'A useful flight plan is built in layers. Define the route and airports, collect current weather, estimate wind and groundspeed, calculate time and fuel, check aircraft performance, review procedures and airspace, and then make a final legality and risk review. PilotDesk groups those tools so each answer can feed the next planning step.',

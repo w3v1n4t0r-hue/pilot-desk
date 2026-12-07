@@ -10,6 +10,7 @@ const homeCss=read('assets/home-desk.css');
 const siteData=read('src/data/site.mjs');
 const nav=read('assets/global-nav.js');
 const navCore=read('assets/navigation-core.js');
+check(!navCore.includes('/metar-decoder.html'),'Suspended METAR Decoder is still in the mega-menu');
 const navCss=read('assets/pilotdesk-navigation-2026.css');
 const responsiveCss=read('assets/responsive-polish.css');
 const tokens=read('assets/design-tokens.css');
@@ -37,7 +38,7 @@ check(!navCore.includes('"label":"Calculators"'),'Stale Calculators top-level la
 for(const item of [
  'Free aviation calculators','E6B flight computer','Weight & balance','Flight math','Calculation history',
  'Route planner','Airport search','Procedures','Aircraft','Saved flights','Flight brief','Aircraft performance',
- 'METAR & TAF','METAR decoder','Read METARs & TAFs',
+ 'METAR & TAF','Read METARs & TAFs',
  'Written Prep','Weak subjects','Flight training','Pilot guides','Daily challenge','Checklist practice',
  'ACS & FAR reference','Certificates & ratings','Oral exam guide'
 ]) check(navCore.includes(item),'Required mega-menu item missing: '+item);

@@ -47,7 +47,7 @@ function navGlyph(label){const glyphs={
   Weather:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h12"/><path d="m16 5 2 2-2 2M18 15l2 2-2 2"/></svg>',
   Learn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h6.2A2.8 2.8 0 0 1 14 8.3V19H8a3 3 0 0 0-3 3V5.5Z"/><path d="M19 5.5h-2.2A2.8 2.8 0 0 0 14 8.3V19h2a3 3 0 0 1 3 3V5.5Z"/></svg>'
 };return glyphs[label]||''}
-function navMarkup(path){return sections.map(s=>`<div class="pd-nav-item" data-pd-nav-item data-section="${s.label}"><button class="pd-nav-button" type="button" aria-expanded="false" ${sectionCurrent(s,path)?'aria-current="page"':''}><span class="pd-nav-glyph">${navGlyph(s.label)}</span><span>${s.label}</span><i class="pd-nav-caret" aria-hidden="true"></i></button><div class="pd-nav-menu">${s.items.map(([href,title,copy])=>`<a href="${href}"><b>${title}</b><span>${copy}</span></a>`).join('')}</div></div>`).join('')}
+function navMarkup(path){return sections.map(s=>`<div class="pd-nav-item" data-pd-nav-item data-section="${s.label}"><button class="pd-nav-button" type="button" aria-expanded="false" ${sectionCurrent(s,path)?'aria-current="page"':''}><span class="pd-nav-glyph">${navGlyph(s.label)}</span><span>${s.label}</span><i class="pd-nav-caret" aria-hidden="true"></i></button><div class="pd-nav-menu">${s.items.map(([href,title])=>`<a href="${href}"><b>${title}</b></a>`).join('')}</div></div>`).join('')}
 function searchLengthBucket(q){const n=String(q||'').trim().length;return n<5?'short':n<14?'medium':'long'}
 function renderSearchResults(host,q){
  const query=String(q||'').trim();

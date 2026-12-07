@@ -31,3 +31,38 @@ const today=new Date().toISOString().slice(0,10);
 h.storage.set('pd-daily-local-history',JSON.stringify([{date:today,score:2,max:3}]));h.events.pageshow();
 assert.equal(h.cards()[0].children[1].textContent,'Review today’s questions');
 console.log('Homepage return paths passed: study choices, latest flight, safe links, malformed/blocked storage, cross-tab changes, restored pages, and Daily review.');
+
+const homepage=fs.readFileSync('src/pages/index.astro','utf8');
+const flightEntry=homepage.match(/<script>([\s\S]*?)<\/script>/)[1];
+assert(homepage.indexOf('data-home-flight-link')<homepage.indexOf('<HeroPrototype />'),'primary action stays above the carousel');
+function flightHome(initial,blocked=false){
+ let raw=initial;
+ const events={};
+ const nodes=Object.fromEntries(['link','title','storage','saved-flights'].map(key=>[key,new Element()]));
+ vm.runInNewContext(flightEntry,{
+   document:{querySelector(selector){return selector === "[data-home-saved-flights]" ? nodes["saved-flights"] : nodes[selector.slice("[data-home-flight-".length,-1)]}},
+   localStorage:{getItem(){if(blocked)throw Error('Storage blocked');return raw}},
+   window:{addEventListener(name,fn){events[name]=fn}}
+ });
+ return {nodes,events,set(value){raw=value}};
+}
+let entry=flightHome(null,true);
+assert.equal(entry.nodes.link.href,'/route-planner.html');
+assert.equal(entry.nodes.link.textContent,'Plan a flight');
+assert.equal(entry.nodes['saved-flights'].hidden,true);
+entry=flightHome(JSON.stringify([
+ {id:'old',route:'KXWA KGGW',updatedAt:10},
+ {id:'flight&other',name:'Grand Forks to Fargo',route:'KGFK KFAR',updatedAt:20},
+ {id:'invalid',route:'',updatedAt:30}
+]));
+assert.equal(entry.nodes.title.textContent,'Grand Forks to Fargo');
+assert.equal(entry.nodes.link.textContent,'Resume flight');
+assert.equal(entry.nodes.link.href,'/route-planner.html?flight=flight%26other');
+assert.equal(entry.nodes.storage.hidden,false);
+entry.set('{bad json');entry.events.storage({key:'pd-saved-flights'});
+assert.equal(entry.nodes.link.textContent,'Plan a flight');
+assert.equal(entry.nodes['saved-flights'].hidden,true);
+entry.set(JSON.stringify([{id:'new',route:'KXWA KGGW'}]));entry.events.pageshow();
+assert.equal(entry.nodes.title.textContent,'KXWA KGGW');
+assert.equal(entry.nodes.link.href,'/route-planner.html?flight=new');
+console.log('Homepage flight entry passed: guest fallback, return route, encoded flight ID, and restore/clear.');

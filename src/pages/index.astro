@@ -12,6 +12,88 @@ import HomePlans from '../components/HomePlans.astro';
 >
   <link slot="head" rel="stylesheet" href="/assets/hero-prototype.css" />
   <script slot="head" is:inline>document.documentElement.classList.add('hp-enhance');</script>
+  <nav class="home-flight-entry" aria-label="Flight planning shortcuts">
+    <div class="home-flight-entry-inner">
+      <div class="home-flight-summary">
+        <strong data-home-flight-title>Route planner</strong>
+        <span data-home-flight-storage hidden>Saved in this browser</span>
+      </div>
+      <div class="home-flight-actions">
+        <a data-home-saved-flights hidden href="/flights.html">Saved flights</a>
+        <a class="pd-btn" data-home-flight-link href="/route-planner.html">Plan a flight</a>
+      </div>
+    </div>
+  </nav>
   <HeroPrototype />
   <div class="pd-home-wrap"><HomePlans /></div>
 </BaseLayout>
+<style>
+  .home-flight-entry {
+    background: var(--pd-panel);
+    border-bottom: 1px solid var(--pd-line);
+  }
+  .home-flight-entry-inner {
+    max-width: var(--pd-shell-width);
+    margin-inline: auto;
+    padding: .625rem clamp(1rem, 3vw, 1.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem 1rem;
+  }
+  .home-flight-summary { min-width: 0; }
+  .home-flight-entry strong {
+    display: block;
+    color: var(--pd-text);
+    font-size: var(--pd-type-label);
+    overflow-wrap: anywhere;
+  }
+  .home-flight-entry [hidden] { display: none; }
+  .home-flight-entry span {
+    color: var(--pd-soft);
+    font-size: var(--pd-type-meta);
+  }
+  .home-flight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+  }
+  .home-flight-actions a {
+    min-height: 44px;
+    align-content: center;
+    font-size: var(--pd-type-label);
+  }
+  .home-flight-actions a[data-home-saved-flights] { color: var(--pd-soft); }
+  @media (max-width: 520px) {
+    .home-flight-entry-inner { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  const link = document.querySelector('[data-home-flight-link]');
+  const title = document.querySelector('[data-home-flight-title]');
+  const storage = document.querySelector('[data-home-flight-storage]');
+  const savedLink = document.querySelector('[data-home-saved-flights]');
+  function renderFlightEntry() {
+    if (!link || !title || !storage || !savedLink) return;
+    let flight;
+    try {
+      const raw = JSON.parse(localStorage.getItem('pd-saved-flights') || '[]');
+      if (Array.isArray(raw)) {
+        const time = (value) => Number(value) || (typeof value === 'string' ? Date.parse(value) : 0) || 0;
+        flight = raw.filter(f => typeof f?.id === 'string' && f.id.trim() && typeof f.route === 'string' && f.route.trim())
+          .sort((a, b) => time(b.updatedAt || b.createdAt) - time(a.updatedAt || a.createdAt))[0];
+      }
+    } catch { /* A guest can still open the planner when storage is unavailable. */ }
+    title.textContent = flight ? (typeof flight.name === 'string' && flight.name.trim() || flight.route.trim()).slice(0, 90) : 'Route planner';
+    link.href = flight ? '/route-planner.html?flight=' + encodeURIComponent(flight.id) : '/route-planner.html';
+    link.textContent = flight ? 'Resume flight' : 'Plan a flight';
+    storage.hidden = savedLink.hidden = !flight;
+  }
+  renderFlightEntry();
+  window.addEventListener('pageshow', renderFlightEntry);
+  window.addEventListener('storage', event => {
+    if (event.key === 'pd-saved-flights' || event.key === null) renderFlightEntry();
+  });
+</script>

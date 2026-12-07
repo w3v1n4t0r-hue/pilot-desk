@@ -144,8 +144,10 @@ try{
   await page.waitForFunction(()=>document.querySelector('#pdHomeAirport')?.value==='KGFK');
   check(!(await page.locator('#settings-data').isVisible()),'Account opened with an inactive settings panel visible');
   await page.getByRole('navigation',{name:'Account settings'}).getByRole('link',{name:'Sign-in & security'}).click();
+  await page.locator('#settings-security').waitFor({state:'visible'});
   check(await page.locator('#pdChangePassword').isVisible(),'Password reset is missing from Security');
   await page.getByRole('navigation',{name:'Account settings'}).getByRole('link',{name:'Data & backups'}).click();
+  await page.locator('#settings-data').waitFor({state:'visible'});
   check(await page.locator('#pdCloudBackup').isVisible(),'Device backup is missing from Data & backups');
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Account settings overflow the mobile viewport');
   await page.evaluate(()=>window.qaAuthEvent('SIGNED_OUT',null));

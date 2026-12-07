@@ -6,7 +6,7 @@ const {chromium}=createRequire(import.meta.url)('playwright'),root=path.resolve(
 const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BROWSER_PATH?{executablePath:process.env.PILOTDESK_BROWSER_PATH}:{})});
 try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='pd.test')return route.abort();const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404});return route.fulfill({path:file,contentType:/\.(js|mjs)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined})});
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(/^\/assets\/supabase-client(?:\.[0-9a-f]+)?\.js$/.test(u.pathname))return route.fulfill({contentType:'application/javascript',body:'export async function getPilotDeskClient(){return {auth:{getSession:async()=>({data:{session:{access_token:"fixture",user:{}}}}),onAuthStateChange:()=>({})}}}'});if(u.hostname!=='pd.test')return route.abort();const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404});return route.fulfill({path:file,contentType:/\.(js|mjs)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined})});
  let count=0;
  for(const entry of fs.readdirSync('calculators',{withFileTypes:true})){
   const file='calculators/'+entry.name+'/index.html';if(!entry.isDirectory()||!fs.existsSync(file)||!/<body[^>]*data-calc=/.test(fs.readFileSync(file,'utf8')))continue;

@@ -2,8 +2,8 @@
 'use strict';
 if(window.__pilotDeskAnalytics)return;window.__pilotDeskAnalytics=true;
 const queued=Array.isArray(window.__pdTrackQueue)?window.__pdTrackQueue.slice():[];
-window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
-window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};
+if(typeof window.va!=='function')window.va=function(){(window.vaq=window.vaq||[]).push(arguments)};
+if(typeof window.si!=='function')window.si=function(){(window.siq=window.siq||[]).push(arguments)};
 const attributionKeys=new Set(['utm_source','utm_medium','utm_campaign','utm_term','utm_content']);
 const pricingSources=new Set(['aircraft-limit','checkride-lab','chart-weather','route-brief','saved-flights','oral-exam','oral-topic','preflight-brief','route-save','study-plan','route-planner','feature']);
 function redactUrl(value){

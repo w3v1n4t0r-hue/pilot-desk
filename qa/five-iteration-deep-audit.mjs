@@ -162,7 +162,7 @@ for(const [canonical,owners] of canonicals)if(canonical&&owners.length>1)add(har
 /* PRODUCT-LAYOUT REGRESSIONS uncovered in the September five-pass audit. */
 const sourceRead=p=>fs.readFileSync(p,'utf8');
 const coreSource=[
-  'planner.html','weather.html','airport.html','metar-decoder.html','procedures.html',
+  'planner.html','weather.html','airport.html','procedures.html',
   'poh-chart-studio.html','checklist-trainer.html','flight-training.html','guides.html'
 ];
 for(const file of coreSource){

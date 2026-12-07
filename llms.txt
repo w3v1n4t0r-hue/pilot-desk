@@ -8,7 +8,6 @@ PilotDesk provides free browser-based aviation calculators, an online E6B flight
 - https://www.pilot-desk.com/planner.html — pilot flight planner
 - https://www.pilot-desk.com/route-planner.html — route and navlog planner
 - https://www.pilot-desk.com/weather.html — aviation weather, METAR and TAF
-- https://www.pilot-desk.com/metar-decoder.html — METAR decoder
 - https://www.pilot-desk.com/airport.html — airport search and FAA procedure links
 - https://www.pilot-desk.com/weight-balance.html — aircraft weight and balance workspace
 - https://www.pilot-desk.com/poh-chart-studio.html — POH performance chart training workspace

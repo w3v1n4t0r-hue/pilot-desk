@@ -1,7 +1,7 @@
 (()=>{'use strict';
 if(window.__pilotDeskPageShare)return;window.__pilotDeskPageShare=true;
 const path=location.pathname;
-const eligible=/^\/(guides\/|training\/|learn\/oral-exam\/|for-cfis\.html$|flight-training\.html$|e6b-flight-computer\.html$|weather\.html$|metar-decoder\.html$)/.test(path);
+const eligible=/^\/(guides\/|training\/|learn\/oral-exam\/|for-cfis\.html$|flight-training\.html$|e6b-flight-computer\.html$|weather\.html$)/.test(path);
 if(!eligible)return;
 const qs=(s,r=document)=>r.querySelector(s);
 const track=(name,data={})=>window.pdTrack?.(name,data);

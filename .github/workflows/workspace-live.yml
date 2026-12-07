@@ -56,7 +56,8 @@ jobs:
           node --check assets/flight-brief.js
           node --check assets/route-save.js
           node --check assets/weather-extra.js
-          node --check assets/metar-decoder.js
+          test ! -e assets/metar-decoder.js
+          test ! -e metar-decoder.html
           node --check assets/aircraft-v2.js
           node --check src/server/airport-search.cjs
           node --check src/server/nearby-airports.cjs
@@ -95,13 +96,13 @@ jobs:
                 text('/airport.html?workspace_live=23'),
                 text('/flights.html?workspace_live=23'),
                 text('/flight-brief.html?workspace_live=23'),
-                text('/metar-decoder.html?workspace_live=23')
+                fetch(base+'/metar-decoder.html?workspace_live=23',{headers})
               ]);
               if(!planner.includes('<h1>Plan a flight</h1>'))throw new Error('planner marker not deployed yet');
               if(!airport.includes('<h1>Airport Search</h1>'))throw new Error('airport page marker not deployed yet');
               if(!flights.includes('SAVED ON THIS DEVICE'))throw new Error('saved flights marker not deployed yet');
               if(!brief.includes('FLIGHT BRIEF'))throw new Error('flight brief marker not deployed yet');
-              if(!decoder.includes('METAR Decoder temporarily unavailable')||/Group-by-group explanation|src=["']\/assets\/metar-decoder(?:[.][^."']+)?[.]js/.test(decoder))throw new Error('METAR decoder must remain suspended without the decoder runtime');
+              if(decoder.status!==404)throw new Error('Retired METAR decoder must return 404');
 
               const mco=await json('/api/airport-search?q=MCO&workspace_live=23');
               if(!Array.isArray(mco.results)||!mco.results.some(x=>x.id==='KMCO'))throw new Error('MCO search did not resolve/include KMCO');

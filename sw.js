@@ -127,11 +127,9 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin){if((url.origin==='https://tiles.arcgis.com'&&url.pathname.startsWith('/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/'))||(url.origin==='https://unpkg.com'&&url.pathname.startsWith('/leaflet@1.9.4/dist/')))event.respondWith(packFirst(req));return;}
-  if(url.pathname==='/metar-decoder.html'||url.pathname==='/metar-decoder.html/'){
-    event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>new Response(
-      'METAR Decoder temporarily unavailable.',
-      {status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}}
-    )));
+  // Do not serve a cached decoder or standalone decoder script, even offline.
+  if (/^\/metar-decoder(?:\.html)?\/?$/.test(url.pathname) || /^\/assets\/metar-decoder(?:\.[^/]+)?\.js$/.test(url.pathname)) {
+    event.respondWith(Promise.resolve(new Response('Not found',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})));
     return;
   }
   if(url.pathname==='/api/procedure-pdf'){event.respondWith(networkWithPack(req));return;}

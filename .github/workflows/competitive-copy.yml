@@ -44,6 +44,9 @@ on:
       - 'src/components/HomePlans.astro'
       - 'assets/home-desk.css'
       - 'assets/route-planner.*'
+      - 'assets/public-layer*.mjs'
+      - 'assets/route-public-layers.mjs'
+      - 'qa/layer-zoom-browser.mjs'
       - 'route-planner.html'
       - 'pricing.html'
       - 'written-prep.html'
@@ -87,6 +90,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           node qa/competitive-copy-browser.mjs
           node qa/tool-startup-browser.mjs
+          node qa/layer-zoom-browser.mjs
       - name: Check airport, study, and saved-flight journeys
         run: |
           node qa/airport-panel-browser.mjs

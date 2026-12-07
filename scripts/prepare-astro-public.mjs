@@ -39,11 +39,26 @@ await import('./build-calculator-motion.mjs');
 
 console.log('Prepared Astro public passthrough while preserving legacy PilotDesk URLs.');
 
+function addCalculatorAccess(html, route) {
+  if (!route.startsWith('/calculators/') || /\/404\.html$/.test(route)) return html;
+  return html
+    .replace(/<html\b/i, '<html data-calculator-locked')
+    .replace('</head>', `<style>
+      [data-calculator-locked] main, html:not([data-calculator-locked]) [data-calculator-access] { display: none !important; }
+      [data-calculator-access] { max-width: var(--pd-reading-width, 820px); padding: 32px 20px; margin: auto; }
+    </style><script type="module" src="/assets/calculator-access.js"></script></head>`)
+    .replace(/<main\b/i, '<section data-calculator-access aria-labelledby="calculator-access-title"><h2 id="calculator-access-title">Calculator access</h2><p aria-live="polite">Checking your PilotDesk account…</p><a class="pd-btn" href="/account.html" hidden>Sign in or create an account</a><noscript>Enable JavaScript to check your PilotDesk account.</noscript></section><main');
+}
+
 function applyShell(dir){
   for(const e of fs.readdirSync(dir,{withFileTypes:true})){
     const p=path.join(dir,e.name);
     if(e.isDirectory()) applyShell(p);
-    else if(e.name.endsWith('.html')) fs.writeFileSync(p,sharedShell(fs.readFileSync(p,'utf8'),'/'+path.relative(target,p).split(path.sep).join('/')));
+    else if(e.name.endsWith('.html')) {
+      const route = '/'+path.relative(target,p).split(path.sep).join('/');
+      const html = sharedShell(fs.readFileSync(p,'utf8'),route);
+      fs.writeFileSync(p,addCalculatorAccess(html,route));
+    }
   }
 }
 applyShell(target);

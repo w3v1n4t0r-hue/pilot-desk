@@ -130,9 +130,13 @@ try{
     failedRequests.push(`${url.pathname}: ${request.failure()?.errorText||'failed'}`);
   });
 
+  await offlinePage.goto(`${base}${coldRoute}`,{waitUntil:'domcontentloaded',timeout:20000});
+  await offlinePage.getByText('Connect to the internet and sign in once to use cached calculators offline.').waitFor();
+  check(!(await offlinePage.locator('[data-calculate]').isVisible()),'unauthorized offline device could open a calculator');
+  await offlinePage.evaluate(()=>localStorage.setItem('pd-offline-calculator-access','granted'));
   const response=await offlinePage.goto(`${base}${coldRoute}`,{waitUntil:'domcontentloaded',timeout:20000});
   check(response?.ok(),`cold offline calculator navigation failed (${response?.status()||'no response'})`);
-  check((await offlinePage.locator('h1').first().textContent())?.toLowerCase().includes('density altitude'),'cold offline route did not render the density altitude calculator');
+  check((await offlinePage.locator('main h1').first().textContent())?.toLowerCase().includes('density altitude'),'cold offline route did not render the density altitude calculator');
   check(await offlinePage.locator('[data-calculate]').count()>0,'cold offline calculator lost its calculate control');
 
   await offlinePage.locator('[data-calculate]').click();

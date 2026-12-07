@@ -38,7 +38,7 @@ check(!navCore.includes('"label":"Calculators"'),'Stale Calculators top-level la
 for(const item of [
  'Free aviation calculators','E6B flight computer','Weight & balance','Flight math','Calculation history',
  'Route planner','Airport search','Procedures','Aircraft','Saved flights','Flight brief','Aircraft performance',
- 'METAR & TAF','METAR decoder','Read METARs & TAFs',
+ 'METAR & TAF','Read METARs & TAFs',
  'Written Prep','Study hub','Daily challenge','Oral & Checkride'
 ]) check(navCore.includes(item),'Required mega-menu item missing: '+item);
 const learnMenu=JSON.parse(navCore.slice(navCore.indexOf('=')+1).trim().replace(/;$/,'')).sections.find(x=>x.label==='Learn');

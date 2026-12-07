@@ -4,7 +4,7 @@ const scenes = [
     "key": "plan",
     "name": "Plan",
     "label": "01 / ROUTE PLANNER",
-    "title": "The magenta line isn't the whole story.",
+    "title": "Route planning",
     "copy": "Plot your route. See the weather, airspace, and details that matter along the way.",
     "href": "/route-planner.html",
     "action": "Open route planner",
@@ -14,7 +14,7 @@ const scenes = [
     "key": "tools",
     "name": "Tools",
     "label": "02 / E6B CALCULATORS",
-    "title": "Because \"the app said so\" isn't enough.",
+    "title": "Aviation calculators",
     "copy": "Run the numbers. See the math behind them.",
     "href": "/tools.html",
     "action": "Explore calculators",
@@ -24,7 +24,7 @@ const scenes = [
     "key": "learn",
     "name": "Learn",
     "label": "03 / LEARN & CHECKRIDE PREP",
-    "title": "The checkride isn't multiple choice.",
+    "title": "Checkride practice",
     "copy": "Practice explaining the why, not just memorizing the answer.",
     "href": "/flight-training.html",
     "action": "Prepare for your checkride",
@@ -34,7 +34,7 @@ const scenes = [
     "key": "weather",
     "name": "Weather",
     "label": "04 / AVIATION WEATHER",
-    "title": "Green on radar isn't a green light.",
+    "title": "Aviation weather",
     "copy": "Look at the forecasts, conditions, and hazards before you make the call.",
     "href": "/weather.html",
     "action": "Check aviation weather",
@@ -49,7 +49,7 @@ function columns(col = 0) {
 }
 ---
 <section class="hp" data-hero-prototype tabindex="0" aria-label="Discover PilotDesk" aria-roledescription="carousel" aria-describedby="hpKeyboardHelp">
-  <h1 class="hp-sr">Plan, calculate, check weather, and learn with PilotDesk.</h1>
+  <h1 class="hp-sr">PilotDesk</h1>
   <p class="hp-sr" id="hpKeyboardHelp">Use the left and right arrow keys to change scenes. Press Space to pause or resume animation.</p>
   <div class="hp-viewport"><div class="hp-track">
     {scenes.map(scene => <section class={`hp-slide hp-${scene.key}`} data-slide aria-label={scene.name} aria-roledescription="slide">

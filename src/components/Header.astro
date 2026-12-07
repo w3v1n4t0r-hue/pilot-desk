@@ -25,8 +25,8 @@ const navGlyphs = {
           <span class="pd-nav-glyph" set:html={navGlyphs[section.label] || ''}></span><span>{section.label}</span><i class="pd-nav-caret" aria-hidden="true"></i>
         </button>
         <div class="pd-nav-menu">
-          {section.items.map(([href, title, copy]) => (
-            <a href={href}><b>{title}</b><span>{copy}</span></a>
+          {section.items.map(([href, title]) => (
+            <a href={href}><b>{title}</b></a>
           ))}
         </div>
       </div>

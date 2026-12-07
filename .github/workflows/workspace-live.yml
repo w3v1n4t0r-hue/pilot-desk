@@ -101,7 +101,7 @@ jobs:
               if(!airport.includes('<h1>Airport Search</h1>'))throw new Error('airport page marker not deployed yet');
               if(!flights.includes('SAVED ON THIS DEVICE'))throw new Error('saved flights marker not deployed yet');
               if(!brief.includes('FLIGHT BRIEF'))throw new Error('flight brief marker not deployed yet');
-              if(!decoder.includes('Group-by-group explanation'))throw new Error('METAR decoder marker not deployed yet');
+              if(!decoder.includes('METAR Decoder temporarily unavailable')||/Group-by-group explanation|src=["']\/assets\/metar-decoder(?:[.][^."']+)?[.]js/.test(decoder))throw new Error('METAR decoder must remain suspended without the decoder runtime');
 
               const mco=await json('/api/airport-search?q=MCO&workspace_live=23');
               if(!Array.isArray(mco.results)||!mco.results.some(x=>x.id==='KMCO'))throw new Error('MCO search did not resolve/include KMCO');

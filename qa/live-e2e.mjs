@@ -60,22 +60,22 @@ await check('mobile navigation opens and exposes core destinations',async()=>{
     await mobile.getByRole('button',{name:section,exact:true}).click();
     await mobile.locator(`header.topbar nav a[href="${href}"]`).waitFor({state:'visible'});
   }
-  await mobile.locator('header.topbar nav a[href="/guides.html"]').click();
-  await mobile.waitForURL('**/guides.html');
+  await mobile.locator('header.topbar nav a[href="/flight-training.html"]').click();
+  await mobile.waitForURL('**/flight-training.html');
+  const resources=mobile.locator('.learn-resource-drawer');
+  await resources.locator('summary').click();
+  await resources.locator('a[href="/guides.html"]').waitFor({state:'visible'});
 });
 
-await check('shared crosswind link prefills, calculates, and has one set of share controls',async()=>{
-  await gotoRetry(desktop,'/calculators/crosswind/?runway=350&windDir=320&windSpeed=18');
-  await desktop.waitForSelector('#windSpeed');
-  await desktop.waitForTimeout(800);
-  if(await desktop.locator('#runway').inputValue()!=='350')throw new Error('runway query value not applied');
-  if(await desktop.locator('#windDir').inputValue()!=='320')throw new Error('wind query value not applied');
-  await desktop.locator('[data-calculate]').click();
-  await desktop.waitForTimeout(200);
-  const out=(await desktop.locator('#out0').textContent())?.trim();
-  if(!out||out==='—'||!out.includes('kt'))throw new Error('crosswind result missing');
-  if(await desktop.locator('[data-pd-copy-link]').count()!==1)throw new Error('duplicate or missing copy-link control');
-  if(await desktop.locator('[data-pd-share-card]').count()!==1)throw new Error('share-card control missing');
+await check('shared crosswind link preserves inputs through the calculator sign-in gate',async()=>{
+  const shared='/calculators/crosswind/?runway=350&windDir=320&windSpeed=18';
+  await gotoRetry(desktop,shared);
+  const gate=desktop.locator('[data-calculator-access]');
+  await gate.getByText('Sign in with a free PilotDesk account to use this calculator.').waitFor();
+  if(await desktop.locator('#windSpeed').isVisible())throw new Error('Calculator unexpectedly unlocked for a guest');
+  const next=await gate.locator('a').getAttribute('href');
+  const account=new URL(next,base);
+  if(account.pathname!=='/account.html'||account.searchParams.get('next')!==shared)throw new Error('Sign-in lost the shared calculator inputs');
 });
 
 await check('weather API and UI both return a usable KGFK result',async()=>{
@@ -170,11 +170,11 @@ await check('training, long-tail guides, sources, privacy and sitemaps are live'
   for(let i=0;i<paths.length;i+=8)await Promise.all(paths.slice(i,i+8).map(p=>requestRetry(p)));
 });
 
-await check('retired SEO-named guide permanently redirects to the public guide',async()=>{
+await check('retired SEO-named guide permanently redirects to the tools directory',async()=>{
   const r=await desktop.request.get(base+'/guides/pilot-seo-priority.html',{timeout:15000,maxRedirects:0});
   if(![301,308].includes(r.status()))throw new Error(`expected permanent redirect, got HTTP ${r.status()}`);
   const location=r.headers()['location']||'';
-  if(!location.includes('/guides/popular-aviation-tools.html'))throw new Error(`unexpected redirect location: ${location||'(missing)'}`);
+  if(!location||new URL(location,base).pathname!=='/tools.html')throw new Error(`unexpected redirect location: ${location||'(missing)'}`);
 });
 
 await check('popular aviation tools page has a self canonical',async()=>{

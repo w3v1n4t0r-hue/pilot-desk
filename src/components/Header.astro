@@ -1,5 +1,6 @@
 ---
 import { navSections } from '../data/site.mjs';
+import { navFirstClick } from '../data/nav-first-click.mjs';
 const path = Astro.url.pathname;
 const sectionCurrent = (section) => section.paths.some((p) => p.endsWith('/') ? path.startsWith(p) : path === p);
 const navGlyphs = {
@@ -16,8 +17,8 @@ const navGlyphs = {
     </span>
     <span><b>PilotDesk</b><small>FLIGHT TOOLS</small></span>
   </a>
-  <button aria-label="Open navigation" aria-expanded="false" class="menu-btn" data-menu type="button">☰</button>
-  <nav class="pd-main-nav" aria-label="Main navigation">
+  <button aria-label="Open navigation" aria-expanded="false" class="menu-btn" aria-controls="pdMainNav" data-menu type="button">☰</button>
+  <nav class="pd-main-nav" id="pdMainNav" aria-label="Main navigation">
     {navSections.map((section) => (
       <div class="pd-nav-item" data-pd-nav-item data-section={section.label}>
         <button class="pd-nav-button" type="button" aria-expanded="false" aria-current={sectionCurrent(section) ? 'page' : undefined}>
@@ -33,3 +34,4 @@ const navGlyphs = {
   </nav>
   <div class="pd-header-actions" aria-label="Search and account">{(path==='/'||path==='/index.html'||path.startsWith('/prototypes/home-hero')) && <><a class="pd-plans-link" href="/pricing.html">Plans</a><div class="pd-search-wrap"><label class="pd-site-search"><input type="search" aria-label="Search PilotDesk" placeholder="Crosswind, VMC, IFR alternate…" /><kbd class="pd-search-key" aria-hidden="true">/</kbd></label></div></>}<a class="pd-account-link" href="/account.html" data-pd-account-link><span class="pd-account-avatar" hidden>PD</span><span class="pd-account-text">Sign in</span></a></div>
 </header>
+<script is:inline set:html={navFirstClick}></script>

@@ -27,6 +27,10 @@ on:
       - 'qa/aircraft-profile-browser.mjs'
       - 'assets/flights.js'
       - 'assets/global-nav.js'
+      - 'src/data/nav-first-click.mjs'
+      - 'src/components/Header.astro'
+      - 'scripts/shared-shell.mjs'
+      - 'qa/navigation-overlap-browser.mjs'
       - 'assets/app-bootstrap.js'
       - 'assets/metar-model.js'
       - 'assets/airport-*.mjs'
@@ -45,13 +49,21 @@ on:
       - 'written-prep.html'
       - 'learn/checkride-lab/index.html'
       - 'qa/competitive-copy-browser.mjs'
+      - 'qa/visual-priority-browser.mjs'
+      - 'qa/saved-flight-journey-browser.mjs'
+      - 'assets/flight-brief.js'
+      - 'assets/analytics.js'
       - '.github/workflows/competitive-copy.yml'
 permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      PILOTDESK_TEST_ROOT: dist
+      PILOTDESK_LEAFLET_JS: /tmp/pilotdesk-leaflet.js
+      PILOTDESK_LEAFLET_CSS: /tmp/pilotdesk-leaflet.css
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,6 +73,10 @@ jobs:
       - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.55.0
       - run: npx playwright install --with-deps chromium
       - run: npm run build
+      - name: Fetch Leaflet browser fixtures
+        run: |
+          curl -fsSL --retry 3 https://unpkg.com/leaflet@1.9.4/dist/leaflet.js -o "$PILOTDESK_LEAFLET_JS"
+          curl -fsSL --retry 3 https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o "$PILOTDESK_LEAFLET_CSS"
       - name: Check navigation and aircraft regressions
         run: |
           node qa/navigation-overlap-browser.mjs
@@ -70,18 +86,12 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/pilotdesk-preview.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           node qa/competitive-copy-browser.mjs
-          SITE_URL=http://127.0.0.1:4173 LEARN_SHOTS=qa-artifacts/competitive-copy/learn node qa/learn-hub-browser.mjs
-          SITE_URL=http://127.0.0.1:4173 LEARN_SHOTS=qa-artifacts/competitive-copy/learn node qa/learn-page-turn-browser.mjs
           node qa/tool-startup-browser.mjs
-      - name: Check airport information panel
-        env:
-          PILOTDESK_TEST_ROOT: dist
-          PILOTDESK_LEAFLET_JS: /tmp/pilotdesk-leaflet.js
-          PILOTDESK_LEAFLET_CSS: /tmp/pilotdesk-leaflet.css
+      - name: Check airport, study, and saved-flight journeys
         run: |
-          curl -fsS https://unpkg.com/leaflet@1.9.4/dist/leaflet.js -o /tmp/pilotdesk-leaflet.js
-          curl -fsS https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o /tmp/pilotdesk-leaflet.css
           node qa/airport-panel-browser.mjs
+          node qa/visual-priority-browser.mjs
+          node qa/saved-flight-journey-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

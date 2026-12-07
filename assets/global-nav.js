@@ -63,17 +63,20 @@ function renderSearchResults(host,q){
  host.hidden=false;
 }
 function closeMenus(header){header.querySelectorAll('[data-pd-nav-item].open').forEach(x=>{x.classList.remove('open');x.querySelector('button')?.setAttribute('aria-expanded','false')})}
-function setMobileNavOpen(nav,menu,open){if(open)nav.style.setProperty('--pd-nav-top',Math.max(0,nav.closest('header').getBoundingClientRect().bottom)+'px');nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation')}
+function fitMobileNav(nav,header){nav.style.setProperty('--pd-nav-top',Math.max(0,header.getBoundingClientRect().bottom)+'px')}
+function setMobileNavOpen(nav,menu,open){if(open)fitMobileNav(nav,nav.closest('header'));nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation')}
 function bindHeader(header){
- const astroShell=header.hasAttribute('data-pd-astro-shell');
+ const nativeShell=header.hasAttribute('data-pd-astro-shell')&&document.documentElement.dataset.pdAstroNative==='1';
  const nav=header.querySelector(':scope > nav')||document.createElement('nav');
+ const earlyOpen=nav.classList.contains('open'),earlySection=nav.querySelector('.pd-nav-item.open')?.dataset.section;
  nav.className='pd-main-nav';nav.id='pdMainNav';
- nav.innerHTML=navMarkup(location.pathname);nav.setAttribute('aria-label','Main navigation');
+ if(!nativeShell&&sections.length)nav.innerHTML=navMarkup(location.pathname);nav.setAttribute('aria-label','Main navigation');
  if(!nav.parentNode)header.appendChild(nav);
- new ResizeObserver(()=>{if(nav.classList.contains('open'))nav.style.setProperty('--pd-nav-top',Math.max(0,header.getBoundingClientRect().bottom)+'px')}).observe(header);
+ new ResizeObserver(()=>{if(nav.classList.contains('open'))fitMobileNav(nav,header)}).observe(header);
  let menu=header.querySelector('[data-menu]');
  if(!menu){menu=document.createElement('button');menu.type='button';menu.className='menu-btn';menu.dataset.menu='';menu.textContent='☰';header.insertBefore(menu,nav)}
- menu.setAttribute('aria-controls','pdMainNav');menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');
+ menu.setAttribute('aria-controls','pdMainNav');setMobileNavOpen(nav,menu,earlyOpen);
+ if(earlySection){const item=[...nav.querySelectorAll('[data-pd-nav-item]')].find(el=>el.dataset.section===earlySection);item?.classList.add('open');item?.querySelector('button')?.setAttribute('aria-expanded','true');}
  let actions=header.querySelector('.pd-header-actions');if(!actions){actions=document.createElement('div');actions.className='pd-header-actions';header.appendChild(actions)}
  const previousSearch=actions.querySelector('input[type="search"]');
  const searchValue=previousSearch?.value||'';
@@ -107,6 +110,7 @@ function bindHeader(header){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus(header);setMobileNavOpen(nav,menu,false);closeSearch()}});
  document.addEventListener('click',e=>{if(!header.contains(e.target)){closeMenus(header);setMobileNavOpen(nav,menu,false);closeSearch()}});
  // The server-rendered search box can receive input before this script binds the header.
+ header.setAttribute('data-pd-nav-ready','');
  search.value=searchValue;
  if(restoreSearchFocus)openSearch();
  else if(searchValue)search.dispatchEvent(new Event('input'));

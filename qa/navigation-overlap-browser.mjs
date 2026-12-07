@@ -9,11 +9,14 @@ const root=path.resolve(process.env.PILOTDESK_TEST_ROOT||'dist');
 const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BROWSER_PATH?{executablePath:process.env.PILOTDESK_BROWSER_PATH}:{})});
 try{
  const page=await browser.newPage(),errors=[];
+ let releaseNav;const heldNav=new Promise(resolve=>{releaseNav=resolve});
+ let testFirstClick=true;
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{
   const u=new URL(route.request().url());
   if(u.hostname!=='pd.test')return route.abort();
   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+  if(testFirstClick&&/\/global-nav(?:[.][a-f0-9]+)?[.]js$/.test(u.pathname))return heldNav.then(()=>route.fulfill({path:file,contentType:'application/javascript'}));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404});
   if(file.endsWith('.html')){
    const html=fs.readFileSync(file,'utf8');
@@ -21,6 +24,18 @@ try{
   }
   return route.fulfill({path:file,contentType:/\.(js|mjs)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined});
  });
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('https://pd.test/',{waitUntil:'commit'});
+ try{
+  await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+  await page.getByRole('button',{name:'Plan',exact:true}).click();
+  await page.locator('#pdMainNav a[href="/route-planner.html"]').waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-pd-nav-ready]').count(),0,'The first click should work before the bundle is released');
+ }finally{testFirstClick=false;releaseNav();}
+ await page.locator('[data-pd-nav-ready]').waitFor({state:'attached'});
+ await page.locator('#pdMainNav a[href="/route-planner.html"]').waitFor({state:'visible'});
+ await page.getByRole('button',{name:'Close navigation',exact:true}).click();
+ await page.locator('#pdMainNav').waitFor({state:'hidden'});
  for(const route of ['/','/weather.html','/calculators/crosswind/']){
   for(const width of [320,360,375,390,414,430,768,820,1024,1440]){
    await page.setViewportSize({width,height:844});

@@ -72,7 +72,7 @@
   .topbar{min-height:60px!important;flex-wrap:nowrap!important;gap:6px!important}
   .menu-btn{display:grid!important;place-items:center!important;margin-left:auto!important}
   .topbar .pd-main-nav{
-    position:absolute!important;inset:100% 0 auto!important;z-index:510!important;display:none!important;
+    position:fixed!important;inset:var(--pd-nav-top,64px) 0 auto!important;z-index:510!important;display:none!important;
     width:auto!important;max-height:calc(100dvh - var(--pd-nav-top,64px))!important;box-sizing:border-box!important;margin:0!important;
     overflow:auto!important;padding:10px 14px calc(88px + env(safe-area-inset-bottom))!important;
     background:#050607!important;border-top:1px solid var(--line)!important;

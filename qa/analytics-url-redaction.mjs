@@ -23,7 +23,7 @@ for (const [path, from, pricingSource] of cases) {
   const url = origin + path + '?' + privateParams + '&' + attribution + '&from=' + from + '#private-fragment';
   const referrer = origin + '/flights.html?' + attribution + '&' + privateParams + '&from=KFAR#private-fragment';
   const location = new URL(url);
-  const window = {};
+  const window = { va: { id: 'va' }, si: { id: 'si' } };
   const hooks = new Map();
   const loaded = [];
   const document = {

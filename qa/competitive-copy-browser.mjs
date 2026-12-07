@@ -7,6 +7,9 @@ const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BRO
 await fs.mkdir('qa-artifacts/competitive-copy',{recursive:true});
 try{
  const context=await browser.newContext({serviceWorkers:'block'});
+ await context.route(/\/assets\/supabase-client(?:\.[0-9a-f]+)?\.js$/,route=>route.fulfill({contentType:'application/javascript',body:'export async function getPilotDeskClient(){return {auth:{getSession:async()=>({data:{session:{access_token:"fixture",user:{}}}}),onAuthStateChange:()=>({})}}}'}));
+ if(process.env.PILOTDESK_LEAFLET_JS&&process.env.PILOTDESK_LEAFLET_CSS)await context.route(/https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/leaflet\.(js|css)$/,route=>route.fulfill({path:route.request().url().endsWith('.js')?process.env.PILOTDESK_LEAFLET_JS:process.env.PILOTDESK_LEAFLET_CSS}));
+
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
  for(const width of (process.env.PILOTDESK_TEST_WIDTHS||'320,390,768,1280,1920').split(',').map(Number)){
@@ -45,8 +48,9 @@ try{
     assert.equal(await page.locator('.pd-learn-subnav').count(),0);
     assert.equal(await page.locator('.learn-rating').count(),7);
     assert.equal(await page.locator('.learn-track').count(),2);
-    await page.locator('.learn-jump a[href="#ratings"]').click();
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'ratings');
+    const resources=page.locator('.learn-resource-drawer');
+    await resources.locator('summary').click();
+    await resources.locator('#ratings').waitFor();
     assert(await page.locator('.learn-rating').evaluateAll(as=>as.every(a=>a.scrollWidth<=a.clientWidth+1)),'rating text fits');
     if(width===390||width===1280)await page.screenshot({path:`qa-artifacts/competitive-copy/study-${width}.png`,fullPage:true});
    }
@@ -68,6 +72,7 @@ try{
  // Exercise a rating-guide return without a prior written-prep preference.
  await page.goto(base+'/flight-training.html');
  await page.evaluate(()=>localStorage.removeItem('pd-written-track'));
+ await page.locator('.learn-resource-drawer summary').click();
  await page.locator('#pdTrainingGoalLocal').selectOption('cfi');
  await page.locator('#pdTrainingSaveLocal').click();
  await page.goto(base+'/flight-training.html');
@@ -81,6 +86,7 @@ try{
  assert.equal(await page.getByRole('button',{name:'Pinned',exact:false}).getAttribute('aria-pressed'),'true');
  const other=await context.newPage();
  await other.goto(base+'/flight-training.html');
+ await other.locator('.learn-resource-drawer summary').click();
  await other.locator('#pdTrainingGoalLocal').selectOption('multi');
  await other.locator('#pdTrainingSaveLocal').click();
  await page.goto(base+'/flight-training.html');

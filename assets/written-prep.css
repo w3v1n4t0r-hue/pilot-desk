@@ -16,14 +16,14 @@
   border-radius:0!important;background-image:none!important;box-shadow:none!important;
 }
 .pd-prep-hero-copy,.pd-prep-app,.pd-prep-instrument{
-  background:#0c0c0e!important;border-color:#303035!important;
+  background:var(--panel)!important;border-color:var(--line)!important;
 }
 .pd-prep-hero-copy:before{height:1px!important;background:#85847f!important}
 .pd-prep-primary,.pd-prep-answer,.pd-prep-next,.pd-prep-resume button{
-  border-color:#efeee9!important;background:#efeee9!important;color:#070707!important;
+  border-color:var(--accent)!important;background:var(--accent)!important;color:var(--bg)!important;
   clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
 }
-.pd-prep-secondary{background:#0a0a0c!important;color:#efeee9!important;border-color:#45454b!important}
+.pd-prep-secondary{background:var(--panel2)!important;color:#efeee9!important;border-color:var(--line-hi)!important}
 .pd-prep-instrument strong,.pd-prep-statusbar>div:first-child span,.pd-prep-summary-score,
 .pd-prep-integrity span,.pd-prep-qmeta span:first-child{
   color:#d8d7d2!important;
@@ -39,14 +39,14 @@
   border-radius:0!important;border-color:#303035!important;border-top-color:#d8d7d2!important;border-right-color:#85847f!important;
   background:#09090b!important;
 }
-.pd-prep-resume{border-color:#45454b!important;background:#0a0a0c!important}
-.pd-prep-modes button:hover{border-color:#66666d!important;background:#141416!important}
+.pd-prep-resume{border-color:var(--line)!important;background:var(--panel)!important}
+.pd-prep-modes button:hover{border-color:var(--line-hi)!important;background:var(--panel2)!important}
 .pd-prep-modes button:hover:before{background:#d8d7d2!important}
 .pd-prep-skill-track,.pd-prep-progress{background:#1a1a1d!important}
 .pd-prep-skill-track i,.pd-prep-skill[data-band="strong"] .pd-prep-skill-track i,
 .pd-prep-skill[data-band="developing"] .pd-prep-skill-track i,.pd-prep-skill[data-band="gap"] .pd-prep-skill-track i,
 .pd-prep-progress i{background:#a3a29d!important}
-.pd-prep-question{background:#0b0b0d!important}
+.pd-prep-question{background:var(--panel)!important}
 .pd-prep-qmeta span:first-child{border-color:#55555b!important}
 .pd-prep-qmeta button[aria-pressed="true"]{background:#efeee9!important;color:#070707!important;border-color:#efeee9!important}
 .pd-prep-option:has(input:checked){border-color:#77777f!important;background:#141416!important}
@@ -66,7 +66,7 @@
 /* Claude Step 5 — Written Prep is a study desk, not a game dashboard. */
 :root{--prep-accent:var(--accent)!important;--prep-blue:var(--accent)!important}
 .pd-prep-primary,.pd-prep-answer,.pd-prep-next,.pd-prep-resume button{
-  border-color:var(--accent)!important;background:var(--accent)!important;color:#061018!important;clip-path:none!important
+  border-color:var(--accent)!important;background:var(--accent)!important;color:var(--bg)!important;clip-path:none!important
 }
 .pd-prep-tracks button.active,.pd-prep-difficulty button.active{
   border-color:var(--accent)!important;background:#0a1218!important;box-shadow:inset 2px 0 0 var(--accent)!important
@@ -84,8 +84,8 @@
 .pd-prep-kpis>div{border:0!important;background:#080b0e!important}
 .pd-prep-kpis strong{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
 .pd-prep-skill-grid,.pd-prep-standard-grid,.pd-prep-difficulty-grid{gap:1px!important;background:var(--line)!important}
-.pd-prep-skill,.pd-prep-standard,.pd-prep-diff-card{border:0!important;background:#080b0e!important}
-.pd-prep-question,.pd-prep-option,.pd-prep-feedback,.pd-prep-summary{background:#080b0e!important}
+.pd-prep-skill,.pd-prep-standard,.pd-prep-diff-card{border:0!important;background:var(--panel)!important}
+.pd-prep-question,.pd-prep-option,.pd-prep-feedback,.pd-prep-summary{background:var(--panel)!important}
 .pd-prep-option:hover{transform:none!important}
 .pd-prep-option:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 

@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+
+const {chromium}=createRequire(import.meta.url)(process.env.PILOTDESK_PLAYWRIGHT||'playwright');
+const root=path.resolve(process.env.PILOTDESK_TEST_ROOT||'dist');
+const fixture={js:process.env.PILOTDESK_LEAFLET_JS,css:process.env.PILOTDESK_LEAFLET_CSS};
+assert(fixture.js&&fixture.css,'Provide Leaflet fixture paths');
+const draft=JSON.stringify({values:{rpRoute:'OLD-A,40,-90 OLD-B,40.5,-90',rpTas:'95'},savedAt:12345});
+const existing={id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234};
+const lesson='/training/cross-country-navlog.html';
+const planner='/route-planner.html?lesson=xc-navlog';
+const origin='https://pd.test';
+const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BROWSER_PATH?{executablePath:process.env.PILOTDESK_BROWSER_PATH}:{})});
+try{
+ for(const width of [390,1366]){
+  const context=await browser.newContext({viewport:{width,height:880},serviceWorkers:'block',reducedMotion:'reduce'});
+  const flightRequests=[],telemetryLeaks=[],errors=[];
+  await context.route('**/*',async route=>{
+   const u=new URL(route.request().url());
+   if((u.pathname.startsWith('/_vercel/')||/vercel-insights/.test(u.hostname))&&/PRACTICE-NORTH|OLD-A/i.test(u.href+(route.request().postData()||'')))telemetryLeaks.push(u.pathname);
+   if(u.hostname==='unpkg.com'&&u.pathname.includes('/leaflet@1.9.4/dist/'))return route.fulfill({path:fixture[u.pathname.endsWith('.js')?'js':'css']});
+   if(u.hostname!=='pd.test')return route.abort();
+   if(/^\/api\/(weather|navdata|procedures|winds-aloft)$/.test(u.pathname))flightRequests.push(u.pathname+u.search);
+   if(u.pathname.startsWith('/api/'))return route.fulfill({status:503,json:{error:'No live aviation data in this test'}});
+   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
+   return route.fulfill({path:file,contentType:/\.(mjs|js)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined});
+  });
+  await context.addInitScript(({draft,existing})=>{
+   if(!localStorage.getItem('pd-route-draft-v1'))localStorage.setItem('pd-route-draft-v1',draft);
+   if(!localStorage.getItem('pd-saved-flights'))localStorage.setItem('pd-saved-flights',JSON.stringify([existing]));
+  },{draft,existing});
+  const page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
+  const go=p=>page.goto(origin+p,{waitUntil:'domcontentloaded'});
+  await go('/for-cfis.html');
+  await page.getByRole('link',{name:'Cross-country navlog lesson'}).click();
+  assert.equal(new URL(page.url()).pathname,lesson);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.pilot-desk.com'+lesson);
+  assert.equal(await page.locator('main h1').textContent(),'Cross-country navlog practice');
+  const worked=page.locator('details').filter({hasText:'Check the worked example'});
+  assert.equal(await worked.evaluate(e=>e.open),false);
+  await worked.locator('summary').press('Enter');
+  assert.equal(await worked.evaluate(e=>e.open),true);
+  assert.match(await worked.locator('tbody tr').last().textContent(),/60 NM.*36 min.*6\.0 gal/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await page.getByRole('link',{name:'Open the practice route'}).click();
+  assert.equal(page.url(),origin+planner);
+  await page.locator('body.rp-canvas-ready').waitFor({state:'attached'});
+  const note=page.getByRole('complementary',{name:'Fictional cross-country practice'});
+  const load=note.getByRole('button',{name:'Load practice route'});
+  await load.waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pd-route-draft-v1')),draft,'Opening the lesson may not change the current draft');
+  assert.match(await page.locator('#rpRoute').inputValue(),/^OLD-A/);
+  await load.click();
+  await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
+  const totals=await page.evaluate(()=>{const n=window.pdNavlogResult;return {distance:n.totalDistance,minutes:n.totalHours*60,fuel:n.totalFuel,gs:n.legs.map(l=>l.gs)}});
+  assert.ok(Math.abs(totals.distance-60)<.1);assert.ok(Math.abs(totals.minutes-36)<.1);assert.ok(Math.abs(totals.fuel-6)<.1);
+  assert.deepEqual(totals.gs,[100,100]);
+  assert.match(await note.textContent(),/Training route loaded/);
+  assert.equal(await load.isDisabled(),true);
+  await page.locator('#rpCanvasView').selectOption('navlog');
+  assert.equal(await page.locator('.rp-leg-row').count(),2);
+  assert.deepEqual(flightRequests,[],'Fictional waypoints must not be sent to live aviation endpoints.');
+  await page.getByRole('button',{name:'Close planning tool'}).click();
+  await page.locator('#rpSaveFlight').click();
+  await page.waitForFunction(()=>Boolean(new URLSearchParams(location.search).get('flight')));
+  const savedId=new URL(page.url()).searchParams.get('flight');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pd-saved-flights')));
+  assert.deepEqual(saved.find(f=>f.id==='existing'),existing);
+  assert.match(saved.find(f=>f.id===savedId).route,/^PRACTICE-NORTH/);
+  await go(planner+'&flight='+encodeURIComponent(savedId));
+  await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
+  assert.equal(await page.locator('#rpPracticeLesson').count(),0,'A saved-flight URL takes precedence over lesson mode');
+  assert.deepEqual(flightRequests,[],'Saved fictional waypoints must stay local during reopening');
+  assert.deepEqual(telemetryLeaks,[],'No worksheet or pre-existing draft values in analytics requests');
+  assert.deepEqual(errors,[]);
+  await context.close();
+  console.log(`PASS ${width}px: CFI → lesson → explicit practice opt-in → accurate navlog; no live aviation lookups`);
+ }
+}finally{await browser.close()}

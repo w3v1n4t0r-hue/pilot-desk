@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-Country Navlog Example and Practice | PilotDesk</title>
+<meta name="description" content="Work through a private-pilot cross-country navlog example. Calculate groundspeed, time en route, and trip fuel, then check your work in PilotDesk.">
+<link rel="canonical" href="https://www.pilot-desk.com/training/cross-country-navlog.html">
+<meta property="og:title" content="Cross-Country Navlog Example and Practice">
+<meta property="og:description" content="Work a two-leg sample by hand, then check it in the free PilotDesk route planner.">
+<meta property="og:url" content="https://www.pilot-desk.com/training/cross-country-navlog.html">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/cross-country-navlog.css">
+<script defer src="/assets/site.js"></script>
+<script defer src="/assets/app-bootstrap.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="topbar"><a class="brand" href="/"><span class="brandmark" aria-hidden="true"><img src="/assets/icon.svg" alt="" width="40" height="40"></span><span><b>PilotDesk</b><small>FLIGHT TOOLS</small></span></a><button aria-label="Open menu" class="menu-btn" data-menu>☰</button><nav><a href="/planner.html">Plan</a><a href="/flight-training.html">Learn</a></nav></header>
+<main class="shell content-page pd-xc-lesson" id="main-content">
+<nav class="pd-xc-breadcrumbs" aria-label="Breadcrumb"><a href="/for-cfis.html">CFI Toolkit</a><span aria-hidden="true">/</span> Cross-country navlog</nav>
+<header class="pd-xc-hero">
+<span class="eyebrow">PRIVATE PILOT / NAVIGATION</span>
+<h1>Cross-country navlog practice</h1>
+<p>Work a two-leg navlog by hand, then compare your numbers in the route planner. Practice groundspeed, time en route, and trip fuel.</p>
+<a class="pd-btn" href="#exercise">Start the exercise</a>
+</header>
+<div class="safety-strip"><strong>Training only.</strong> The waypoints and inputs are fictional. This is not a flight plan, a weather briefing, or a fuel reserve calculation.</div>
+<section class="pd-xc-section" id="exercise" aria-labelledby="xc-exercise">
+<span class="eyebrow">01 / THE PROBLEM</span>
+<h2 id="xc-exercise">Work it before you open the planner</h2>
+<p>Both legs are 30 NM along a 180° true course. The wind is steady from 180° true at 20 kt. Use 120 kt true airspeed (TAS) and a constant fuel burn of 10 US gal/hr. Ignore magnetic variation, climb, descent, and taxi for this exercise.</p>
+<ol>
+<li>Is this a headwind, tailwind, or crosswind? Calculate the groundspeed.</li>
+<li>Find the time and fuel for each leg, then add both legs.</li>
+<li>Explain why your total trip fuel is not the fuel you should put aboard a real flight.</li>
+</ol>
+<details class="pd-xc-disclosure">
+<summary>Check the worked example</summary>
+<p>The wind is coming from directly ahead. Groundspeed is 120 − 20 = <strong>100 kt</strong>, not 140 kt. No wind correction angle is needed in this example.</p>
+<table>
+<caption>Worked training navlog</caption>
+<thead><tr><th scope="col">Leg</th><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Trip fuel</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>30 NM</td><td>18 min</td><td>3.0 gal</td></tr>
+<tr><th scope="row">2</th><td>30 NM</td><td>18 min</td><td>3.0 gal</td></tr>
+<tr><th scope="row">Total</th><td>60 NM</td><td>36 min</td><td>6.0 gal</td></tr></tbody>
+</table>
+<p>Each leg takes 30 ÷ 100 = 0.30 hour, or 18 minutes. At 10 gal/hr, 0.30 hour uses 3.0 gal. The 6.0-gal trip total covers only this simplified exercise; it does not include taxi, other planning allowances, or reserves.</p>
+</details>
+</section>
+<section class="pd-xc-section" aria-labelledby="xc-compare">
+<span class="eyebrow">02 / CHECK YOUR WORK</span>
+<h2 id="xc-compare">Compare the navlog in PilotDesk</h2>
+<p>Open the planner and choose <strong>Load practice route</strong>. Nothing changes in your current draft unless you press that button. Then open <strong>Navlog</strong> and compare the distance, groundspeed, time, and fuel. The planner rounds the distance from the sample coordinates. To revisit the exercise, choose <strong>Save</strong>, then open it from Saved Flights on this browser.</p>
+<a class="pd-btn" href="/route-planner.html?lesson=xc-navlog">Open the practice route</a>
+</section>
+<section class="pd-xc-section" aria-labelledby="xc-challenge">
+<span class="eyebrow">03 / TRY ONE CHANGE</span>
+<h2 id="xc-challenge">What if the headwind increases to 30 kt?</h2>
+<p>The distance, TAS, and fuel burn stay the same. Predict what happens to groundspeed, time, and fuel. Then in the planner, open <strong>Planning tools → Route tools → Aircraft &amp; planning values</strong>, change the planning wind speed to 30 kt, and build again.</p>
+<details class="pd-xc-disclosure"><summary>Check the new totals</summary><p>Groundspeed drops to 90 kt. The 60 NM takes 60 ÷ 90 = ⅔ hour, or <strong>40 minutes</strong>. Trip fuel increases to <strong>about 6.7 gal</strong>. The aircraft still burns 10 gal/hr in the scenario; it just takes longer to get there.</p></details>
+</section>
+<section class="pd-xc-section pd-xc-references" aria-labelledby="xc-sources">
+<h2 id="xc-sources">Sources and instructor notes</h2>
+<p>Pair this original exercise with the FAA references below. Ask the student to explain where the wind comes from and where the time conversion happens before checking the total.</p>
+<ul>
+<li><a href="https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/phak/chapter-16-navigation">FAA Pilot’s Handbook of Aeronautical Knowledge: Chapter 16, Navigation</a></li>
+<li><a href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12">Private Pilot Airplane ACS: Area I, Task D, Cross-Country Flight Planning</a></li>
+</ul>
+<a href="/for-cfis.html">Back to the CFI Toolkit</a>
+</section>
+</main>
+<footer><div><b>PilotDesk</b><p>Aviation tools for planning and training.</p></div><div class="footer-links"><a href="/flight-training.html">Training</a><a href="/sources.html">Sources</a><a href="/legal/safety.html">Safety</a></div></footer>
+</body>
+</html>

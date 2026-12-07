@@ -1,0 +1,17 @@
+/* A compact worksheet, using the same colors and controls as PilotDesk. */
+.pd-xc-lesson{max-width:820px;margin-inline:auto}
+.pd-xc-breadcrumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:.875rem;margin:12px 0 24px}
+.pd-xc-hero{padding:0 0 20px}
+.pd-xc-hero h1{font-size:clamp(2rem,6vw,3.15rem);line-height:1.08;letter-spacing:-.035em;margin:8px 0 12px}
+.pd-xc-hero p{max-width:60ch}
+.pd-xc-lesson .pd-xc-section{border-top:1px solid var(--line);padding-block:22px;margin:0;scroll-margin-top:85px}
+.pd-xc-section h2{margin:6px 0 10px}
+.pd-xc-section li+li{margin-top:.3rem}
+.pd-xc-disclosure{background:var(--panel);border:1px solid var(--line);padding:0 12px;margin:12px 0 0}
+.pd-xc-disclosure summary{cursor:pointer;min-height:44px;padding-block:10px;color:var(--text);font-weight:650}
+.pd-xc-disclosure table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.pd-xc-disclosure caption{text-align:left;padding-block:4px;color:var(--muted)}
+.pd-xc-disclosure :is(th,td){padding:7px 5px;text-align:left;border-bottom:1px solid var(--line)}
+.pd-xc-disclosure tbody tr:last-child{font-weight:700}
+.pd-xc-references a{overflow-wrap:anywhere}
+@media print{.pd-xc-lesson .pd-btn{display:none}.pd-xc-lesson .pd-xc-section{break-inside:avoid}}

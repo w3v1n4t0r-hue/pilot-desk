@@ -112,6 +112,8 @@ jobs:
         run: node qa/pro-freemium-smoke.mjs
       - name: Verify Pro workflow access and upgrade states
         run: node qa/pro-feature-tests.mjs
+      - name: Verify contextual Pro prompts and analytics privacy
+        run: node qa/analytics-url-redaction.mjs
       - name: Run Checkride Lab checks
         run: node qa/checkride-lab-smoke.mjs
       - name: Run integrated FAA training and Pro workflow checks

@@ -14,12 +14,20 @@ const now=Date.now();
 try{
  for(const width of [390,1366]){
   const context=await browser.newContext({viewport:{width,height:880},reducedMotion:'reduce',serviceWorkers:'block'});
-  let allowAccount=false,weatherReads=0,weatherStage=0;
+  let allowAccount=false,weatherReads=0,weatherStage=0,billingConfigured=true;
   const authModule=()=>`export async function getPilotDeskClient(){return {auth:{getSession:async()=>({data:{session:${allowAccount?'{"user":{},"access_token":"fixture"}':'null'}}}),onAuthStateChange:()=>({})}}}`;
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.hostname==='unpkg.com'&&u.pathname.includes('/leaflet@1.9.4/dist/'))return route.fulfill({path:u.pathname.endsWith('.js')?leafletJS:leafletCSS});
    if(u.hostname!=='pd.test')return route.abort();
+   if(/^\/assets\/billing(?:\.[0-9a-f]+)?\.js$/.test(u.pathname))return route.fulfill({
+    contentType:'application/javascript',
+    body:`if(!window.PilotDeskBilling){
+     const state={configured:${billingConfigured},isPro:false,isSchool:false,error:null};
+     window.PilotDeskBilling={snapshot:()=>state,ready:Promise.resolve(state),refresh:async()=>state};
+     document.dispatchEvent(new CustomEvent('pilotdesk:billing',{detail:state}));
+    }`
+   });
    if(/^\/assets\/supabase-client(?:\.[0-9a-f]+)?\.js$/.test(u.pathname))return route.fulfill({contentType:'application/javascript',body:authModule()});
    if(u.pathname==='/api/weather'){
     weatherReads++;
@@ -86,15 +94,38 @@ try{
   assert.match(await page.locator('#briefContent').innerText(),/Fuel burn\s+0\.0 GPH/);
   assert.match(await page.locator('#briefContent').innerText(),/Observed .* UTC/);
   assert.match(await page.locator('#briefContent').innerText(),/U\.S\. Aviation Weather Center/);
+  const planningOffer=page.locator('#pdSavedBriefPro');
+  await planningOffer.waitFor();
+  assert.equal(await planningOffer.locator('a').getAttribute('href'),'/pricing.html?from=after-saved-brief');
+  assert.ok(await page.getByRole('button',{name:'Print brief'}).isVisible());
+  await page.emulateMedia({media:'print'});
+  await planningOffer.waitFor({state:'hidden'});
+  await page.emulateMedia({media:'screen'});
   weatherStage=1;await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('Older observation; verify current conditions.',{exact:false}).waitFor();
   assert.match(await page.locator('#briefContent').innerText(),/KFAR TEST REPORT 1/);
   weatherStage=2;await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('Flight brief generated with incomplete endpoint weather.').waitFor();
   assert.match(await page.locator('#briefContent').innerText(),/No current METAR returned/);
+  await planningOffer.waitFor({state:'hidden'});
   await go('/flight-brief.html?id=missing-flight');
   await page.getByRole('heading',{name:'Saved flight not found on this device.'}).waitFor();
   assert(!/KGFK to KFAR/.test(await page.locator('#briefContent').innerText()),'Unknown ID must never display a different flight');
+  await planningOffer.waitFor({state:'hidden'});
+
+  await go('/learn/oral-exam/');
+  await page.getByText(/FREE PREVIEW · 2 OF/).waitFor();
+  const oralOffer=page.locator('#pdSampleOralPro');
+  assert.equal(await oralOffer.isVisible(),false,'Read the free review before offering Pro');
+  await page.locator('[data-review="private:0"]').click();
+  await oralOffer.waitFor();
+  assert.equal(await oralOffer.locator('a').getAttribute('href'),'/pricing.html?from=after-sample-oral');
+  assert.ok(await page.locator('[data-topic="private:0"] .pd-oral-source-links').isVisible());
+  billingConfigured=false;
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByText(/FREE PREVIEW · 2 OF/).waitFor();
+  assert.equal(await page.locator('[data-review="private:0"]').isChecked(),true);
+  assert.equal(await oralOffer.isVisible(),false,'Disabled checkout must not add an upgrade prompt');
   assert.deepEqual(errors,[]);
   await context.close();
   console.log(`PASS ${width}px: calculator gate/return, crosswind result, route + navlog, save and reopen, fresh/stale/missing weather, and missing flight ID.`);

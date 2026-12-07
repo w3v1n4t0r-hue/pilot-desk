@@ -43,10 +43,12 @@
         const view=current();if(!view)return;
         try{localStorage.setItem(KEY,JSON.stringify(view))}catch{}
         // Section anchors keep their meaning; map links own only their own fragment.
-        if(!location.hash||parse(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search+format(view))}catch{}
+        if((!location.hash||parse(location.hash))&&location.hash!==format(view))try{history.replaceState(history.state,'',location.pathname+location.search+format(view))}catch{}
       }
-      map.on('moveend',persist);
-      document.addEventListener('pilotdesk:chart-changed',persist);
+      function schedulePersist(){if(applying)return;clearTimeout(timer);timer=setTimeout(persist,250)}
+      map.on('moveend',schedulePersist);
+      document.addEventListener('pilotdesk:chart-changed',schedulePersist);
+      window.addEventListener('pagehide',()=>{clearTimeout(timer);persist()});
       window.addEventListener('hashchange',()=>{
         const view=parse(location.hash);if(!view)return;
         applying=true;

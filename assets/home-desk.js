@@ -20,6 +20,7 @@ const get=key=>{try{return localStorage.getItem(key)||''}catch{return''}};
 const read=(key,fallback=[])=>{try{return JSON.parse(get(key)||JSON.stringify(fallback))??fallback}catch{return fallback}};
 const timestamp=value=>{const n=Number(value);if(Number.isFinite(n)&&n>0)return n;const d=Date.parse(value);return Number.isFinite(d)?d:0};
 const text=value=>String(value??'').trim();
+const isCurrentLink=item=>typeof item?.path==='string'&&!/^\/metar-decoder(?:\.html)?\/?(?:[?#]|$)/i.test(item.path);
 function renderDesk(){
 const items=[];
 const seen=new Set();
@@ -67,12 +68,12 @@ if(active){
 
 const favorites=read('pd-favorites',[]);
 if(Array.isArray(favorites)&&favorites.length){
-  for(const favorite of favorites.filter(x=>x?.path).slice(0,4))add({kind:'PINNED TOOL',title:text(favorite.title)||'Pinned tool',detail:'Saved on this device.',href:favorite.path,action:'Open tool'});
+  for(const favorite of favorites.filter(isCurrentLink).slice(0,4))add({kind:'PINNED TOOL',title:text(favorite.title)||'Pinned tool',detail:'Saved on this device.',href:favorite.path,action:'Open tool'});
 }
 
 const recent=read('pd-recent',[]);
 if(Array.isArray(recent)&&recent.length){
-  for(const recentTool of recent.filter(x=>x?.path&&!seen.has(x.path)).slice(0,4))add({kind:'RECENT TOOL',title:text(recentTool.title)||'Recent tool',detail:'Recently opened on this device.',href:recentTool.path,action:'Use again'});
+  for(const recentTool of recent.filter(x=>isCurrentLink(x)&&!seen.has(x.path)).slice(0,4))add({kind:'RECENT TOOL',title:text(recentTool.title)||'Recent tool',detail:'Recently opened on this device.',href:recentTool.path,action:'Use again'});
 }
 
 host.replaceChildren();

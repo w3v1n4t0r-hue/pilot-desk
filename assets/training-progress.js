@@ -25,7 +25,7 @@ function returningStudy(goal){
  else if(hasGoal){link.href=links[goal];context.textContent=names[goal]+' \u00b7 Rating guide'}
 }
 function render(){
- const goal=get('pd-training-goal'),date=get('pd-training-date'),name=names[goal]||'';
+ const storedGoal=get('pd-training-goal'),goal=Object.hasOwn(names,storedGoal)?storedGoal:'',date=get('pd-training-date'),name=names[goal]||'';
  returningStudy(goal);
  const g=$('#pdTrainingGoalLocal'),d=$('#pdTrainingDateLocal');if(g)g.value=goal;if(d)d.value=date;
  const next=$('#pdTrainingNext'),count=$('#pdTrainingCountdown');
@@ -48,5 +48,12 @@ function save(){
 }
 $('#pdTrainingSaveLocal')?.addEventListener('click',save);
 document.querySelectorAll('.pd-training-ratings a').forEach(a=>a.addEventListener('click',()=>{const pair=Object.entries(links).find(([,href])=>href===a.getAttribute('href'));if(pair){set('pd-training-goal',pair[0]);window.pdTrack?.('Training Rating Opened',{goal:pair[0]})}}));
+function openLinkedResources(){
+ const drawer=$('.learn-resource-drawer');if(!drawer||!location.hash)return;
+ const target=document.getElementById(location.hash.slice(1));
+ if(target&&drawer.contains(target)){drawer.open=true;target.scrollIntoView();}
+}
 render();
+openLinkedResources();
+window.addEventListener('hashchange',openLinkedResources);
 })();

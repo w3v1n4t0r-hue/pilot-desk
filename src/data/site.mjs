@@ -36,18 +36,10 @@ const sectionDefinitions = [
     label: 'Learn',
     paths: ['/written-prep.html', '/skill-gap.html', '/flight-training.html', '/guides.html', '/guides/', '/training/', '/learn/', '/daily/', '/checklist-trainer.html', '/for-cfis.html'],
     items: [
-      ['/flight-training.html', 'Flight training', 'Choose written, oral, or rating study'],
+      ['/flight-training.html', 'Study hub', 'Pick up where you left off or choose a rating'],
       ['/written-prep.html', 'Written Prep', 'Practice by certificate or rating'],
-      ['/skill-gap.html', 'Weak subjects', 'Find subjects that need more work'],
-      ['/guides.html', 'Pilot guides', 'Checkride, systems, weather, and flight-planning guides'],
-      ['/daily/', 'Daily challenge', 'Three questions to keep learning'],
-      ['/checklist-trainer.html', 'Checklist practice', 'Practice flows between lessons'],
-      ['/training/acs-far-reference.html', 'ACS & FAR reference', 'FAA test standards and regulations'],
-      ['/training/certificates-ratings.html', 'Certificates & ratings', 'See the FAA certificate path and ratings'],
-      ['/learn/oral-exam/', 'Oral exam guide', 'Practice checkride subjects by rating'],
-      ['/learn/checkride-lab/', 'Checkride Lab', 'Answer questions and practice follow-ups'],
-      ['/learn/study-plan/', 'Study plan', 'Choose your next study task'],
-      ['/for-cfis.html', 'Instructor resources', 'Share lesson scenarios, tools, and guides']
+      ['/learn/oral-exam/', 'Oral & Checkride', 'Practice explaining your decisions'],
+      ['/daily/', 'Daily challenge', 'Three questions to keep learning']
     ]
   }
 ];

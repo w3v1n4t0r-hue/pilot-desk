@@ -8,6 +8,7 @@ const home=read('src/pages/index.astro');
 const toolsPage=read('src/pages/tools.astro');
 const homeCss=read('assets/home-desk.css');
 const siteData=read('src/data/site.mjs');
+const learnHub=read('src/pages/flight-training.astro');
 const nav=read('assets/global-nav.js');
 const navCore=read('assets/navigation-core.js');
 check(!navCore.includes('/metar-decoder.html'),'Suspended METAR Decoder is still in the mega-menu');
@@ -39,9 +40,11 @@ for(const item of [
  'Free aviation calculators','E6B flight computer','Weight & balance','Flight math','Calculation history',
  'Route planner','Airport search','Procedures','Aircraft','Saved flights','Flight brief','Aircraft performance',
  'METAR & TAF','Read METARs & TAFs',
- 'Written Prep','Weak subjects','Flight training','Pilot guides','Daily challenge','Checklist practice',
- 'ACS & FAR reference','Certificates & ratings','Oral exam guide'
+ 'Written Prep','Study hub','Daily challenge','Oral & Checkride'
 ]) check(navCore.includes(item),'Required mega-menu item missing: '+item);
+const learnMenu=JSON.parse(navCore.slice(navCore.indexOf('=')+1).trim().replace(/;$/,'')).sections.find(x=>x.label==='Learn');
+check(learnMenu?.items.length===4,'Learn menu should show four primary paths');
+for(const href of ['/skill-gap.html','/guides.html','/checklist-trainer.html','/training/acs-far-reference.html','/training/certificates-ratings.html','/learn/checkride-lab/','/learn/study-plan/'])check(learnHub.includes('href="'+href+'"'),'Secondary Learn destination missing from hub: '+href);
 for(const label of ['Tools','Plan','Weather','Learn']) check(nav.includes(label+':')&&header.includes(label+':'),'Aviation glyph missing for '+label);
 check(nav.includes('data-section="\${s.label}"'),'Runtime nav lacks section marker for mega-menu layout');
 check(navCss.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'Desktop mega-menu is not grouped into columns');

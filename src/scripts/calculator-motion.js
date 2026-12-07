@@ -26,7 +26,7 @@ function icon(name,parent,scale=1,part){
  const copy=source.cloneNode(true);copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));copy.removeAttribute('id');scaled.append(document.importNode(copy,true));
  return group;
 }
-function animateTargets(targets,immediate=false){
+function animateTargets(targets,immediate=false,duration=.3){
  const tracks=targets.map(([node,end])=>{
   const previous=positions.get(node)||{};const start={};const target={...end};
   for(const key of Object.keys(target)){start[key]=previous[key]??target[key];if(key==='angle')target[key]=shortestAngle(start[key],target[key]);}
@@ -39,7 +39,7 @@ function animateTargets(targets,immediate=false){
   else for(const [k,v]of Object.entries(current))node.setAttribute(k,String(v));
  });
  if(immediate||!eligible()){paint(1);return null;}
- return tracked(animate(0,1,{duration:.3,ease:[.2,.8,.2,1],onUpdate:paint}));
+ return tracked(animate(0,1,{duration,ease:[.2,.8,.2,1],onUpdate:paint}));
 }
 function line(parent,dashed=false){return el('line',{class:dashed?'pd-diagram-line pd-diagram-dashed':'pd-diagram-line'},parent)}
 function label(parent,x,y,text=''){const node=el('text',{x,y,class:'pd-diagram-label'},parent);node.textContent=text;return node}
@@ -61,7 +61,7 @@ function mountDiagram(key){
  function build(m){
   svg.replaceChildren();kind=m.kind;nodes={};domain='';
   if(kind==='crosswind'){
-   nodes.compass=icon('compass',svg,30);nodes.runway=icon('runway',svg,15);nodes.wind=arrow(svg);nodes.gust=arrow(svg,true);nodes.head=arrow(svg,true);nodes.cross=arrow(svg,true);
+   nodes.compass=icon('compass',svg,30);nodes.runway=icon('runway',svg,15);nodes.windBearing=el('g',{'data-wind-bearing':''},svg);nodes.wind=arrow(nodes.windBearing);nodes.gust=arrow(svg,true);nodes.head=arrow(svg,true);nodes.cross=arrow(svg,true);
    nodes.gustReadout=document.createElement('p');nodes.gustReadout.className='pd-diagram-gust';figure.insertBefore(nodes.gustReadout,q('figcaption',figure));
    nodes.warning=document.createElement('p');nodes.warning.className='pd-diagram-existing-warning';figure.insertBefore(nodes.warning,q('figcaption',figure));
    q('.pd-crosswind-display')?.classList.add('pd-diagram-replaced');
@@ -97,7 +97,7 @@ function mountDiagram(key){
   const targets=[];button.hidden=!['profile','turn'].includes(m.kind)||!(m.minutes>0||m.seconds>0);
   if(m.kind==='crosswind'){
    const scale=85/Math.max(40,m.speed,m.gust||0),u=vector(m.speed*scale,m.wind),h=vector(m.head*scale,m.runway);
-   targets.push([nodes.runway,{tx:240,ty:124,angle:m.runway}],...arrowTarget(nodes.wind,240+u[0],124+u[1],240,124),...arrowTarget(nodes.head,240+h[0],124+h[1],240,124),...arrowTarget(nodes.cross,240+u[0],124+u[1],240+h[0],124+h[1]));
+   targets.push([nodes.runway,{tx:240,ty:124,angle:m.runway}],[nodes.windBearing,{tx:240,ty:124,angle:m.wind}],...arrowTarget(nodes.wind,0,-m.speed*scale,0,0),...arrowTarget(nodes.head,240+h[0],124+h[1],240,124),...arrowTarget(nodes.cross,240+u[0],124+u[1],240+h[0],124+h[1]));
    if(Number.isFinite(m.gust)){const g=vector(m.gust*scale,m.wind);targets.push(...arrowTarget(nodes.gust,240+g[0],124+g[1],240,124));}else{nodes.gust.head.style.display='none';nodes.gust.line.style.display='none';}
    nodes.note.textContent=`Runway ${fmt(m.runway,0)}° · wind from ${fmt(m.wind,0)}°`;
    const legacy=q('.pd-crosswind-display');
@@ -135,7 +135,7 @@ function mountDiagram(key){
    // Put labels on separate rows when the markers overlap.
    nodes.label1.setAttribute('y',String(y1-8));nodes.label2.setAttribute('y',String(Math.abs(y2-y1)<30?y2+20:y2-8));nodes.label1.textContent=`${m.labels[0]} ${fmt(m.first,0)} ft`;nodes.label2.textContent=`${m.labels[1]} ${fmt(m.second,0)} ft`;nodes.note.textContent=`Scale ${fmt(low,0)} to ${fmt(high,0)} ft`;
   }
-  transition?.stop();active.delete(transition);transition=animateTargets(targets,immediate);
+  transition?.stop();active.delete(transition);transition=animateTargets(targets,immediate,m.kind==='crosswind'?.18:.3);
  }
  function update(){
   if(disposed)return;const values=readInputs(),signature=JSON.stringify([values,...document.querySelectorAll('.result strong')].map(v=>v.textContent??v));if(signature===lastSignature)return;lastSignature=signature;
@@ -143,7 +143,7 @@ function mountDiagram(key){
   stopReplay();transition?.stop();active.delete(transition);
   invalid.hidden=Boolean(m);svg.toggleAttribute('hidden',!m);caption.hidden=!m;button.hidden=!m;
   if(!m){if(nodes?.gustReadout)nodes.gustReadout.hidden=true;if(nodes?.warning)nodes.warning.hidden=true;lastModel=null;return;}
-  const fresh=kind!==m.kind;if(fresh)build(m);title.textContent=m.title;caption.textContent=m.caption;svg.setAttribute('aria-label',`${m.title}. ${m.caption}`);draw(m,fresh);lastModel=m;
+  const fresh=kind!==m.kind;if(fresh)build(m);title.textContent=m.title;caption.textContent=m.caption;svg.setAttribute('aria-label',`${m.title}. ${m.caption}`);draw(m,fresh||!lastModel);lastModel=m;
   if(fresh&&nodes.path&&eligible()){nodes.path.setAttribute('stroke-dasharray','1');tracked(animate(1,0,{duration:.55,ease:'easeOut',onUpdate:value=>nodes.path.setAttribute('stroke-dashoffset',String(value))}));}
  }
  button.addEventListener('click',()=>{

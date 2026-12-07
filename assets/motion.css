@@ -25,7 +25,8 @@ a,button,input,select,textarea,[role="button"]{
 .safety-warning.show,.wx-summary,details[open]>.pd-oral-body{animation:pd-dialog-in 160ms var(--pd-ease-out)}
 .pd-star,.pd-star.on{transition:color 140ms ease,background-color 140ms ease,border-color 140ms ease}
 button:disabled{opacity:.6}
-.pd-xwind-svg [data-runway-group],.pd-xwind-svg [data-wind-group]{transform-origin:120px 120px;transition:transform 180ms var(--pd-ease-out)}
+.pd-xwind-svg :is([data-runway-group],[data-wind-group]){transform-origin:120px 120px}
+@media(prefers-reduced-motion:no-preference){.pd-xwind-svg [data-vector-response]{transition:transform 180ms var(--pd-ease-out)}}
 @media(max-width:700px){
   .rp-efb-panel[hidden]{transform:translateY(8px)}
   @starting-style{.rp-efb-panel:not([hidden]){transform:translateY(8px)}}

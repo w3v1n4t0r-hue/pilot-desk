@@ -98,7 +98,7 @@
 @media(prefers-reduced-motion:reduce){.pd-learn-page [data-scrollcraft-mounted] [data-sc-in]{opacity:1;transform:none;transition:none}.pd-learn-page [data-scrollcraft-mounted] .learn-track::before{transform:none;transition:none}}
 
 .pd-learn-page .learn-return:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:18px 0}
-.pd-learn-page .learn-return a{color:var(--pd-blue);font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center;gap:18px}
+.pd-learn-page .learn-return a{width:auto;min-height:44px;display:inline-flex;align-items:center;gap:12px}
 .pd-learn-page .learn-return>span{color:var(--muted);font-size:12px}
 .pd-learn-page .learn-saved-rating{display:inline-block;margin-left:6px;color:var(--pd-blue);font:10px/1.4 sans-serif;letter-spacing:0;text-transform:none}
 

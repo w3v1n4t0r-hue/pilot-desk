@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 const read=p=>fs.readFileSync(p,'utf8');
 const wind=read('assets/crosswind-mfd.js');
 const rotate=wind.slice(wind.indexOf('function rotateVector('),wind.indexOf('function update('));
-const group={dataset:{},style:{}};
-vm.runInNewContext(rotate+';rotateVector(group,359);rotateVector(group,1);',{group});
+const group={dataset:{},style:{},hasAttribute(name){return name==='data-angle'&&this.dataset.angle!==undefined},toggleAttribute(_name,value){this.responding=Boolean(value)}};
+vm.runInNewContext(rotate+';rotateVector(group,359);rotateVector(group,1,true);',{group});
 assert.equal(group.style.transform,'rotate(361deg)');
+assert.equal(group.responding,true);
 vm.runInNewContext(rotate+';rotateVector(group,359);',{group});
 assert.equal(group.style.transform,'rotate(359deg)');
+assert.equal(group.responding,false);
 
 // Test the actual canvas renderer in both motion modes. Values and axes stay exact.
 const wb=read('assets/weight-balance.js');

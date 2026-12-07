@@ -56,7 +56,7 @@ await check('homepage search finds and opens the private pilot study hub',async(
 await check('mobile navigation opens and exposes core destinations',async()=>{
   await gotoRetry(mobile,'/');
   await mobile.getByRole('button',{name:'Open navigation',exact:true}).click();
-  for(const [section,href] of [['Plan','/route-planner.html'],['Weather','/weather.html'],['Learn','/guides.html']]){
+  for(const [section,href] of [['Plan','/route-planner.html'],['Weather','/weather.html'],['Learn','/flight-training.html']]){
     await mobile.getByRole('button',{name:section,exact:true}).click();
     await mobile.locator(`header.topbar nav a[href="${href}"]`).waitFor({state:'visible'});
   }

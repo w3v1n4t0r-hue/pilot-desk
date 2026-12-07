@@ -23,6 +23,28 @@
     return clone;
   }
   track.prepend(cloneEdge(slides.at(-1)));track.append(cloneEdge(slides[0]));
+  const draftKey = 'pd-route-draft-v1';
+  function updateDraftLink() {
+    let hasDraft = false;
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey) || 'null');
+      const route = draft?.values?.rpRoute;
+      // Keep old editable drafts. Reject missing or corrupt data, not age alone.
+      hasDraft = Number.isFinite(draft?.savedAt) && draft.savedAt > 0 &&
+        Number.isFinite(new Date(draft.savedAt).getTime()) &&
+        typeof route === 'string' && route.trim().length > 0;
+    } catch {}
+    const label = hasDraft ? 'Resume planner draft' : 'Open route planner';
+    root.querySelectorAll('[data-planner-draft-link]').forEach(link => {
+      if (link.textContent !== label) link.textContent = label;
+    });
+  }
+  updateDraftLink();
+  window.addEventListener('pageshow', updateDraftLink);
+  window.addEventListener('storage', event => {
+    if (event.key === draftKey || event.key === null) updateDraftLink();
+  });
+
   root.style.setProperty('--hp-index', 1);
   function stopClock() {
     if (!timer) return;

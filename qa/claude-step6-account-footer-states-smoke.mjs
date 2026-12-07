@@ -19,8 +19,13 @@ const boot=read('assets/app-bootstrap.js');
 const styles=read('assets/styles.css');
 const sw=read('sw.js');
 
-// Account = personalized home base.
-check(account.includes('Your account'),'Account hero must clearly identify account management');
+// Account opens on profile settings with dedicated destinations for other actions.
+check(account.includes('<h1>Settings</h1>'),'Account must open as Settings');
+for(const section of ['profile','security','preferences','billing','data']){
+  check(account.includes('href="#settings-'+section+'"')&&account.includes('id="settings-'+section+'"'),'Settings section missing: '+section);
+}
+check(accountJs.includes('renderSettingsSection')&&accountJs.includes("addEventListener('hashchange'"),'Settings does not restore section links');
+check(accountCss.includes('.pd-settings-panel[hidden]'),'Inactive settings panels must be hidden');
 for(const id of ['pdAccountRecentActivity','pdAccountCurrency','pdAccountPrep','pdAccountSettings','pdSettingCompact','pdSettingMotion'])
   check(account.includes('id="'+id+'"'),'Account missing '+id);
 check(accountJs.includes("from('saved_calculations').select"),'Recent account-saved calculations are not loaded');

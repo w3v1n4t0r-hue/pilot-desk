@@ -54,7 +54,7 @@ try{
  await go('/flight-training.html#ratings');
  assert.equal(await page.locator('.learn-resource-drawer').evaluate(el=>el.open),true,'Direct links open the resource drawer');
  await page.getByRole('button',{name:'Learn',exact:true}).click();
- assert.deepEqual(await page.locator('[data-section="Learn"] .pd-nav-menu a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),['/flight-training.html','/written-prep.html','/learn/oral-exam/']);
+ assert.deepEqual(await page.locator('[data-section="Learn"] .pd-nav-menu a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),['/flight-training.html','/written-prep.html','/learn/oral-exam/','/daily/']);
  await page.keyboard.press('Escape');
  await go('/written-prep.html');
  const prepResources=page.locator('.pd-prep-resources');

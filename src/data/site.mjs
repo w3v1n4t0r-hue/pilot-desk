@@ -39,7 +39,8 @@ const sectionDefinitions = [
     items: [
       ['/flight-training.html', 'Study hub', 'Pick up where you left off or choose a rating'],
       ['/written-prep.html', 'Written Prep', 'Practice by certificate or rating'],
-      ['/learn/oral-exam/', 'Oral & Checkride', 'Practice explaining your decisions']
+      ['/learn/oral-exam/', 'Oral & Checkride', 'Practice explaining your decisions'],
+      ['/daily/', 'Daily challenge', 'Three questions to keep learning']
     ]
   }
 ];

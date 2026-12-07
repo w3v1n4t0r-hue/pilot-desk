@@ -75,6 +75,9 @@ function bindHeader(header){
  if(!menu){menu=document.createElement('button');menu.type='button';menu.className='menu-btn';menu.dataset.menu='';menu.textContent='☰';header.insertBefore(menu,nav)}
  menu.setAttribute('aria-controls','pdMainNav');menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');
  let actions=header.querySelector('.pd-header-actions');if(!actions){actions=document.createElement('div');actions.className='pd-header-actions';header.appendChild(actions)}
+ const previousSearch=actions.querySelector('input[type="search"]');
+ const searchValue=previousSearch?.value||'';
+ const restoreSearchFocus=previousSearch&&document.activeElement===previousSearch;
  actions.innerHTML=`<a class="pd-plans-link" href="/pricing.html">Plans</a><button class="pd-search-toggle" type="button" aria-label="Open search" aria-expanded="false">${iconSearch()}</button><div class="pd-search-wrap" id="pdSiteSearch"><label class="pd-site-search">${iconSearch()}<input type="search" autocomplete="off" spellcheck="false" aria-label="Search PilotDesk" placeholder="Crosswind, VMC, IFR alternate…"><kbd class="pd-search-key" aria-hidden="true">/</kbd></label><div class="pd-search-results" aria-label="Search results" hidden></div></div><a class="pd-account-link" href="/account.html" data-pd-account-link><span class="pd-account-avatar" hidden>PD</span><span class="pd-account-text">Sign in</span></a>`;
  const search=actions.querySelector('input'),results=actions.querySelector('.pd-search-results');let active=-1;
  const searchToggle=actions.querySelector('.pd-search-toggle');
@@ -103,6 +106,10 @@ function bindHeader(header){
  nav.addEventListener('click',e=>{if(e.target.closest('a')){setMobileNavOpen(nav,menu,false)}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus(header);setMobileNavOpen(nav,menu,false);closeSearch()}});
  document.addEventListener('click',e=>{if(!header.contains(e.target)){closeMenus(header);setMobileNavOpen(nav,menu,false);closeSearch()}});
+ // The server-rendered search box can receive input before this script binds the header.
+ search.value=searchValue;
+ if(restoreSearchFocus)openSearch();
+ else if(searchValue)search.dispatchEvent(new Event('input'));
 }
 function initials(user){const name=user?.user_metadata?.full_name||user?.email||'';const parts=String(name).trim().split(/[\s@._-]+/).filter(Boolean);return(parts.slice(0,2).map(x=>x[0]).join('')||'PD').toUpperCase()}
 function hydrateHomeAccount(session){const box=document.querySelector('[data-pd-home-account]');if(!box)return;const title=box.querySelector('[data-pd-home-account-title]'),copy=box.querySelector('[data-pd-home-account-copy]'),actions=box.querySelector('[data-pd-home-account-actions]');if(session){if(title)title.textContent='Your PilotDesk account is ready';if(copy)copy.textContent='Pick up your written prep, Daily streak, training goal, or account workspace.';if(actions)actions.innerHTML='<a class="primary" href="/written-prep.html">Continue studying</a><a href="/account.html">Open account</a>'}else{if(title)title.textContent='Sign in to save your progress';if(copy)copy.textContent='Keep Written Prep scores, Daily history, and your training goal with a free account. Pro adds manual backup and restore for eligible aircraft and saved flights.';if(actions)actions.innerHTML='<a class="pd-btn secondary" href="/account.html?next=%2F">Sign in / create account</a>'}}

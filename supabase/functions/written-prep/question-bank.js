@@ -9470,10 +9470,94 @@ const reviewedReleaseQuestions={
   ]
 };
 
+const holdingEntryQuestions=[
+  {
+    "id": "PD-IRA-HOLD-01",
+    "area": "Holding entries",
+    "prompt": "In a no-wind simulator session, you plan a teardrop entry for a left-turn hold west of a fix. The inbound course is 090° magnetic. Which heading places the teardrop on the holding side?",
+    "options": [
+      "240° magnetic",
+      "300° magnetic",
+      "270° magnetic"
+    ],
+    "correct": 1,
+    "explanation": "The reciprocal is 270°. Left turns from the eastbound inbound course place the hold north of that course, so the heading is 30° north of west: 300°.",
+    "reference": "FAA AIM 5-3-8, Holding, Entry Procedures (teardrop and nonstandard patterns); FAA AIP ENR 1.5, Fig. ENR 1.5-3.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part2_enr_section_1.5.html",
+    "standardCode": "IR.III.B.K1",
+    "standardDoc": "FAA-S-ACS-8C",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "ira",
+    "reviewedAt": "2026-12-07",
+    "authoring": "curated-manual",
+    "choiceExplanations": [
+      "240° is 30° south of the westbound reciprocal, on the nonholding side.",
+      "The reciprocal is 270°. Left turns from the eastbound inbound course place the hold north of that course, so the heading is 30° north of west: 300°.",
+      "270° is the reciprocal without a teardrop offset."
+    ]
+  },
+  {
+    "id": "PD-IRA-HOLD-02",
+    "area": "Holding entries",
+    "prompt": "During a simulator exercise, you cross the fix at the start of a parallel entry into a conventional, timed hold. In this no-wind scenario, which initial outbound path describes the FAA-recommended parallel entry?",
+    "options": [
+      "Parallel to the outbound course on the nonholding side.",
+      "At a 30° angle to the outbound course on the holding side.",
+      "Parallel to the outbound course on the holding side."
+    ],
+    "correct": 0,
+    "explanation": "The parallel entry starts outbound on the nonholding side, on a heading parallel to the hold’s outbound course.",
+    "reference": "FAA AIM 5-3-8, Holding, Entry Procedures (parallel); FAA AIP ENR 1.5, Fig. ENR 1.5-3.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part2_enr_section_1.5.html",
+    "standardCode": "IR.III.B.K1",
+    "standardDoc": "FAA-S-ACS-8C",
+    "standardType": "ACS",
+    "difficulty": "foundation",
+    "experienceLevel": "ira",
+    "reviewedAt": "2026-12-07",
+    "authoring": "curated-manual",
+    "choiceExplanations": [
+      "The parallel entry starts outbound on the nonholding side, on a heading parallel to the hold’s outbound course.",
+      "A 30° offset into the holding side describes a teardrop entry.",
+      "The holding-side parallel leg is the normal outbound leg. It is not the initial outbound leg of a parallel entry."
+    ]
+  },
+  {
+    "id": "PD-IRA-HOLD-03",
+    "area": "DME holding legs",
+    "prompt": "In a simulator, a conventional DME holding fix is 21 NM from the station. The inbound holding course runs directly away from the station, and the published outbound leg is 7 NM. At what indicated DME distance does the outbound leg end?",
+    "options": [
+      "7 NM",
+      "28 NM",
+      "14 NM"
+    ],
+    "correct": 2,
+    "explanation": "The outbound leg runs toward the station. Subtract the 7 NM leg from the 21 NM fix distance to get 14 NM.",
+    "reference": "FAA AIM 5-3-8, Holding, DME/GPS along-track distance; FAA AIP ENR 1.5, Fig. ENR 1.5-5.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part2_enr_section_1.5.html",
+    "standardCode": "IR.III.B.K1",
+    "standardDoc": "FAA-S-ACS-8C",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "ira",
+    "reviewedAt": "2026-12-07",
+    "authoring": "curated-manual",
+    "choiceExplanations": [
+      "7 NM is the leg length, not the indicated distance from the station at the turn.",
+      "28 NM assumes the outbound leg goes away from the station. Here it goes toward the station.",
+      "The outbound leg runs toward the station. Subtract the 7 NM leg from the 21 NM fix distance to get 14 NM."
+    ]
+  }
+];
+
 export const banks={
  foi:[...expandedQuestions.foi,...curriculumQuestions.foi,...reviewedReleaseQuestions.foi],
  ppl:[...productionSamples('ppl'),...figureParallelQuestions.ppl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ppl,...expandedQuestions.ppl,...curriculumQuestions.ppl,...privatePathQuestions,...reviewedReleaseQuestions.ppl],
- ira:[...productionSamples('ira'),...figureParallelQuestions.ira.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ira,...expandedQuestions.ira,...curriculumQuestions.ira,...reviewedReleaseQuestions.ira],
+ ira:[...productionSamples('ira'),...figureParallelQuestions.ira.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ira,...expandedQuestions.ira,...curriculumQuestions.ira,...reviewedReleaseQuestions.ira,...holdingEntryQuestions],
  cpl:[...productionSamples('cpl'),...figureParallelQuestions.cpl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.cpl,...expandedQuestions.cpl,...curriculumQuestions.cpl,...reviewedReleaseQuestions.cpl],
  cfi:[...curatedCfi,...scenarioQuestions.cfi,...expandedQuestions.cfi,...curriculumQuestions.cfi,...reviewedReleaseQuestions.cfi],
  cfii:[...curatedCfii,...scenarioQuestions.cfii,...expandedQuestions.cfii,...curriculumQuestions.cfii,...reviewedReleaseQuestions.cfii],

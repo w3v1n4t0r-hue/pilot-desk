@@ -76,6 +76,8 @@
 .pd-prep-readiness-ring strong{color:var(--accent)!important}
 .pd-prep-skill-track,.pd-prep-progress{border-radius:0!important;background:#20272e!important}
 .pd-prep-skill-track i,.pd-prep-progress i{border-radius:0!important;background:var(--accent)!important}
+@media(prefers-reduced-motion:no-preference){.pd-prep-progress i{transition:width 150ms var(--pd-ease-out)}}
+.pd-prep-resources .pd-task-options-body{display:flex;flex-wrap:wrap;gap:8px}
 .pd-prep-modes{gap:1px!important;background:var(--line)!important}
 .pd-prep-modes button{border:0!important;background:#080b0e!important}
 .pd-prep-modes button:hover{background:var(--panel2)!important}

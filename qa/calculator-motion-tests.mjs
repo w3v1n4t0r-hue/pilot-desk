@@ -23,7 +23,7 @@ for(const course of [0,90,180,270,359])for(const windDir of [0,60,180,270,355]){
 }
 assert.equal(diagramModel('windTriangle',{course:0,tas:50,windDir:90,windSpeed:80}),null);
 assert.equal(diagramModel('windTriangle',{course:0,tas:50,windDir:0,windSpeed:80}),null);
-near(shortestAngle(359,1),361);near(shortestAngle(1,359),-1);
+near(shortestAngle(359,1),361);near(shortestAngle(1,359),-1);near(shortestAngle(1079,1),1081);near(shortestAngle(-719,359),-721);
 for(const gs of [60,120,180]){
  const m=diagramModel('threeDegree',{gs});near(m.height/m.distance/NM_FT,Math.tan(3*Math.PI/180),1e-10);
  near(m.height/m.minutes,number(formula('threeDegree',{gs})[0]),.51);

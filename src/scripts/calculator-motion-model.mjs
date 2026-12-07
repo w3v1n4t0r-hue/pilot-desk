@@ -2,7 +2,7 @@
 export const DIAGRAM_KEYS=new Set(['crosswind','windTriangle','threeDegree','tod','glide','climbGradient','fpmGradient','gradientAngle','obstacleGradient','rateTurn','stdRate','arcDistance','fuelRequired','endurance','fuelWeight','reciprocal','trueMag','loadFactor','stallBank','densityAltitude','pressureAltitude','isaTemp','cloudBase']);
 export const NM_FT = 6076.11549;
 export const norm = angle => ((angle % 360) + 360) % 360;
-export const shortestAngle = (from, to) => from + ((to - from + 540) % 360) - 180;
+export const shortestAngle = (from, to) => from + norm(to - from + 180) - 180;
 const rad = angle => angle * Math.PI / 180;
 export const vector = (speed, bearing) => [speed * Math.sin(rad(bearing)), -speed * Math.cos(rad(bearing))];
 const finite = values => values.every(Number.isFinite);

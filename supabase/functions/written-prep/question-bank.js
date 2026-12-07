@@ -9501,28 +9501,28 @@ const holdingEntryQuestions=[
   {
     "id": "PD-IRA-HOLD-02",
     "area": "Holding entries",
-    "prompt": "During a simulator exercise, you cross the fix at the start of a parallel entry into a conventional, timed hold. In this no-wind scenario, which initial outbound path describes the FAA-recommended parallel entry?",
+    "prompt": "In a no-wind simulator exercise, you enter a right-turn hold north of a fix using a parallel entry. The inbound course is 180° magnetic. What heading and side of the inbound course describe the initial outbound leg?",
     "options": [
-      "Parallel to the outbound course on the nonholding side.",
-      "At a 30° angle to the outbound course on the holding side.",
-      "Parallel to the outbound course on the holding side."
+      "360° magnetic, east of the inbound course.",
+      "330° magnetic, west of the inbound course.",
+      "360° magnetic, west of the inbound course."
     ],
     "correct": 0,
-    "explanation": "The parallel entry starts outbound on the nonholding side, on a heading parallel to the hold’s outbound course.",
+    "explanation": "The outbound reciprocal of 180° is 360°. Right turns from the southbound inbound course place the hold to the west, so the parallel entry starts northbound on the east, nonholding side.",
     "reference": "FAA AIM 5-3-8, Holding, Entry Procedures (parallel); FAA AIP ENR 1.5, Fig. ENR 1.5-3.",
     "source": "pilotdesk-curated",
     "sourceUrl": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part2_enr_section_1.5.html",
     "standardCode": "IR.III.B.K1",
     "standardDoc": "FAA-S-ACS-8C",
     "standardType": "ACS",
-    "difficulty": "foundation",
+    "difficulty": "applied",
     "experienceLevel": "ira",
     "reviewedAt": "2026-12-07",
     "authoring": "curated-manual",
     "choiceExplanations": [
-      "The parallel entry starts outbound on the nonholding side, on a heading parallel to the hold’s outbound course.",
-      "A 30° offset into the holding side describes a teardrop entry.",
-      "The holding-side parallel leg is the normal outbound leg. It is not the initial outbound leg of a parallel entry."
+      "The outbound reciprocal of 180° is 360°. Right turns from the southbound inbound course place the hold to the west, so the parallel entry starts northbound on the east, nonholding side.",
+      "A 30° offset from 360° into the holding side is a teardrop path, not a parallel entry.",
+      "The west side is the holding side. The normal outbound leg is there, but the initial parallel-entry leg is not."
     ]
   },
   {

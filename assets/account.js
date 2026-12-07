@@ -164,6 +164,12 @@ function renderBilling(s){
  if(stateEl)stateEl.textContent=paid?(sub.cancel_at_period_end?'Cancels at period end':'Active subscription'):(sub.status&&sub.status!=='inactive'?String(sub.status).replaceAll('_',' '):'No active subscription');
  if(copy)copy.textContent=paid?(sub.cancel_at_period_end?'Your paid access remains active through the current billing period. Use billing management to reactivate or review invoices.':'Your paid plan is verified by PilotDesk billing. Full checkride prep, expanded saved planning, cloud backup, and ad-free access stay attached to this account.'):'Core PilotDesk tools remain free. Pro unlocks full interactive checkride prep, removes the Free-plan aircraft/flight cap, adds cloud backup, and removes ads while signed in.';
  up?.classList.toggle('pd-account-hidden',paid);manage?.classList.toggle('pd-account-hidden',!paid);
+ if(up){
+  const available=state.billing?.configured===true&&!state.billing?.error;
+  up.disabled=paid||!available;
+  up.textContent=available?'Upgrade to Pro':state.billing?.configured===false?'Pro checkout unavailable':'Pro availability not verified';
+ }
+ if(!paid&&state.billing?.configured===false&&copy)copy.textContent='New Pro subscriptions are unavailable right now. Your free tools and saved work still work as usual.';
  if(cloud)cloud.textContent=paid?'Available on this account':'Pro required';
  const backup=$('#pdCloudBackupNow'),restore=$('#pdCloudRestoreNow');if(backup)backup.disabled=cloudBusy||!paid;if(restore)restore.disabled=cloudBusy||!paid;
  if(!paid)cloudStatus('Cloud backup is a PilotDesk Pro feature. Your existing device-local aircraft and saved flights are unchanged.','warn');else if(!cloudBusy)cloudStatus('');

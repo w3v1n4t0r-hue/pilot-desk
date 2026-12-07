@@ -1,12 +1,13 @@
 importScripts('/assets/offline-precache.js');
 
-const CACHE='pilotdesk-v64';
+const CACHE='pilotdesk-v65';
 const GENERATED_CALCULATORS=Array.isArray(self.PILOTDESK_OFFLINE_CALCULATORS)?self.PILOTDESK_OFFLINE_CALCULATORS:[];
 const GENERATED_ASSETS=Array.isArray(self.PILOTDESK_OFFLINE_ASSETS)?self.PILOTDESK_OFFLINE_ASSETS:[];
 const CORE=[...new Set([
   '/','/index.html','/offline.html','/404.html','/tools.html',
   ...GENERATED_CALCULATORS,
   '/assets/styles.css','/assets/styles-legacy.css','/assets/hub.css','/assets/experience.css','/assets/consistency.css','/assets/visual-system.css','/assets/pilotdesk-navigation-2026.css','/assets/calculators-2026.css','/assets/planning-2026.css','/assets/learn-2026.css','/assets/step6-2026.css','/assets/design-tokens.css',
+  '/assets/calculator-access.js',
   '/assets/site.js','/assets/safety.js','/assets/app-bootstrap.js','/assets/billing.js','/assets/pro-access.js','/assets/calculation-account.js','/assets/home-desk.js','/assets/home-desk.css','/assets/navigation-core.js','/assets/global-nav.js','/assets/theme.js','/assets/features.js','/assets/calculator-ux.js','/assets/crosswind-mfd.js','/assets/pilotdesk-plus.js','/assets/experience.js','/assets/errors.js','/assets/analytics.js','/assets/update.js','/assets/ad-config.js','/assets/ads.js','/assets/share-enhance.js','/assets/inventory-data.js',
   ...GENERATED_ASSETS,
   '/favicon.svg','/assets/hero-flightline.svg','/site.webmanifest'

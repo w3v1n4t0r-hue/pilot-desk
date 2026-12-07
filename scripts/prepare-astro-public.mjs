@@ -39,11 +39,34 @@ await import('./build-calculator-motion.mjs');
 
 console.log('Prepared Astro public passthrough while preserving legacy PilotDesk URLs.');
 
+function addCalculatorAccess(html, route) {
+  if (!route.startsWith('/calculators/') || /\/404\.html$/.test(route)) return html;
+  const calculatorBox = /<div\s+class="calc-box"[^>]*>/i;
+  const inline = calculatorBox.test(html);
+  const prompt = '<section data-calculator-access aria-label="Calculator access"><p aria-live="polite">Checking your PilotDesk account…</p><a class="pd-btn" href="/account.html" hidden>Sign in or create an account</a><noscript>Enable JavaScript to check your PilotDesk account.</noscript></section>';
+  const target = inline ? calculatorBox : /<main\b/i;
+  const gatedSelector = inline ? '.calc-box' : 'main';
+  return html
+    .replace(/<html\b/i, '<html data-calculator-locked')
+    .replace('</head>', `<style>
+      [data-calculator-locked] ${gatedSelector}, html:not([data-calculator-locked]) [data-calculator-access] { display: none !important; }
+      [data-calculator-access] { background: var(--panel); border: 1px solid var(--line); padding: var(--pd-space-panel, 20px); margin: 16px 0; }
+      [data-calculator-access] p { margin: 0; }
+      [data-calculator-access] a:not([hidden]) { display: inline-flex; align-items: center; margin-top: 12px; padding-inline: 16px; }
+      [data-calculator-access] a[hidden] { display: none !important; }
+    </style><script type="module" src="/assets/calculator-access.js"></script></head>`)
+    .replace(target, match => prompt + match);
+}
+
 function applyShell(dir){
   for(const e of fs.readdirSync(dir,{withFileTypes:true})){
     const p=path.join(dir,e.name);
     if(e.isDirectory()) applyShell(p);
-    else if(e.name.endsWith('.html')) fs.writeFileSync(p,sharedShell(fs.readFileSync(p,'utf8'),'/'+path.relative(target,p).split(path.sep).join('/')));
+    else if(e.name.endsWith('.html')) {
+      const route = '/'+path.relative(target,p).split(path.sep).join('/');
+      const html = sharedShell(fs.readFileSync(p,'utf8'),route);
+      fs.writeFileSync(p,addCalculatorAccess(html,route));
+    }
   }
 }
 applyShell(target);

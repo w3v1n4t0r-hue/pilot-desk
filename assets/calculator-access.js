@@ -30,10 +30,16 @@ async function checkAccess() {
     return;
   }
 
+  const timer = setTimeout(() => {
+    if (check !== accessCheck) return;
+    accessCheck++;
+    showSignIn('PilotDesk could not check your session. Try signing in again.');
+  }, 10000);
   try {
     const { getPilotDeskClient } = await import('/assets/supabase-client.js');
     const client = await getPilotDeskClient();
-    const { data } = await client.auth.getSession();
+    const { data, error } = await client.auth.getSession();
+    if (error && error.name !== 'AuthSessionMissingError') throw error;
     if (check !== accessCheck) return;
     if (data.session?.user) {
       showCalculator();
@@ -42,13 +48,15 @@ async function checkAccess() {
     showSignIn('Sign in with a free PilotDesk account to use this calculator.');
   } catch {
     if (check === accessCheck) showSignIn('PilotDesk could not check your session. Try signing in again.');
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 addEventListener('online', checkAccess);
 addEventListener('offline', checkAccess);
 addEventListener('storage', event => {
-  if (event.key === grantKey && !event.newValue) {
+  if (event.key === null || (event.key === grantKey && !event.newValue)) {
     showSignIn('Sign in with a free PilotDesk account to use this calculator.');
     checkAccess();
   }

@@ -5,6 +5,27 @@ const baseOrigin=new URL(base).origin;
 const coldRoute='/calculators/density-altitude/';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({serviceWorkers:'allow'});
+// Stub the remote SDK, while exercising the app's real auth event listener.
+await context.route('https://esm.sh/@supabase/supabase-js@2.57.4', route=>route.fulfill({
+  contentType:'application/javascript',
+  headers:{'access-control-allow-origin':'*'},
+  body:`export function createClient() {
+    let session = null;
+    const listeners = new Set();
+    window.qaAuthEvent = (event, next) => {
+      session = next;
+      for (const listener of listeners) listener(event, session);
+    };
+    return { auth: {
+      getSession: async () => ({ data: { session }, error: null }),
+      onAuthStateChange(listener) {
+        listeners.add(listener);
+        queueMicrotask(() => listener('INITIAL_SESSION', session));
+        return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } };
+      }
+    } };
+  }`
+}));
 const failures=[];
 const failedRequests=[];
 const check=(ok,msg)=>{if(!ok)failures.push(msg)};
@@ -134,7 +155,11 @@ try{
   await offlinePage.getByText('Connect to the internet and sign in once to use cached calculators offline.').waitFor();
   check(!(await offlinePage.locator('[data-calculate]').isVisible()),'unauthorized offline device could open a calculator');
   check(await offlinePage.locator('[data-pd-worked-example]').isVisible(),'calculator gate hid the public worked example');
-  await offlinePage.evaluate(()=>localStorage.setItem('pd-offline-calculator-access','granted'));
+  await context.setOffline(false);
+  await page.waitForFunction(()=>typeof window.qaAuthEvent==='function');
+  await page.evaluate(()=>window.qaAuthEvent('SIGNED_IN',{user:{id:'offline-e2e-pilot'}}));
+  check(await page.evaluate(()=>localStorage.getItem('pd-offline-calculator-access')==='granted'),'online sign-in did not save offline calculator access');
+  await context.setOffline(true);
   const response=await offlinePage.goto(`${base}${coldRoute}`,{waitUntil:'domcontentloaded',timeout:20000});
   check(response?.ok(),`cold offline calculator navigation failed (${response?.status()||'no response'})`);
   check((await offlinePage.locator('main h1').first().textContent())?.toLowerCase().includes('density altitude'),'cold offline route did not render the density altitude calculator');
@@ -143,7 +168,7 @@ try{
   await offlinePage.locator('[data-calculate]').click();
   const results=(await offlinePage.locator('.result strong').allTextContents()).map(x=>x.trim());
   check(results.length>0&&results.some(x=>x&&x!=='—'),'cold offline calculator JavaScript did not produce a result');
-  await page.evaluate(()=>localStorage.removeItem('pd-offline-calculator-access'));
+  await page.evaluate(()=>window.qaAuthEvent('SIGNED_OUT',null));
   await offlinePage.getByText('Connect to the internet and sign in once to use cached calculators offline.').waitFor();
   check(!(await offlinePage.locator('[data-calculate]').isVisible()),'revoking offline access did not lock an open calculator tab');
   check(failedRequests.length===0,`cold offline calculator had uncached same-origin requests: ${failedRequests.join(', ')}`);

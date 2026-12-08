@@ -55,5 +55,23 @@ if(sitemap.includes('pilot-seo-priority')||growthSitemap.includes('pilot-seo-pri
 if(sitemap.includes('https://www.pilot-desk.com/guides/popular-aviation-tools.html'))failures.push('sitemap.xml: noindex popular-aviation-tools URL is listed');
 if(growthSitemap.includes('https://www.pilot-desk.com/guides/popular-aviation-tools.html'))failures.push('sitemap-growth.xml: noindex popular-aviation-tools URL is listed');
 
+const retiredStudio='poh-chart-studio';
+const studioOutputs=['poh-chart-studio.html','poh-chart-studio/index.html','assets/poh-chart-studio.js'];
+for(const dir of ['.','.astro-public','dist']){
+  if(!fs.existsSync(dir))continue;
+  for(const file of studioOutputs)if(fs.existsSync(path.join(dir,file)))failures.push(`${dir}/${file}: retired chart studio still ships`);
+  const assets=path.join(dir,'assets');
+  if(fs.existsSync(assets)&&fs.readdirSync(assets).some(f=>f.startsWith(retiredStudio+'.')))failures.push(`${dir}: retired chart studio asset is still published`);
+  for(const name of fs.readdirSync(dir).filter(f=>/^sitemap.*\.xml$/.test(f))){
+    if(fs.readFileSync(path.join(dir,name),'utf8').includes(retiredStudio))failures.push(`${dir}/${name}: retired chart studio is listed`);
+  }
+}
+for(const file of [...htmlFiles,'assets/navigation-core.js','assets/navigation-data.js','assets/navigation-search.js','assets/inventory-data.js','assets/growth-suite.js','assets/aircraft-profile-hub.js','assets/aircraft-training.js','llms.txt']){
+  if(fs.readFileSync(file,'utf8').includes('/'+retiredStudio))failures.push(`${file}: still links to retired chart studio`);
+}
+for(const f of ['guides/poh-performance-chart-interpolation.html','guides/aircraft-performance-reference.html','assets/aircraft-performance-core.js','assets/route-performance.js']){
+  if(!fs.existsSync(f))failures.push(`${f}: adjacent performance content must remain`);
+}
+
 if(failures.length){console.error(`Site integrity failed with ${failures.length} issue(s):`);for(const x of failures.slice(0,100))console.error(' - '+x);process.exit(1)}
 console.log(`Site integrity passed: ${htmlFiles.length} HTML pages, UTF-8 declarations, local links/assets, duplicate IDs, manifest shortcuts, sitemap targets, and retired-URL protections checked.`);

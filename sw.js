@@ -1,6 +1,6 @@
 importScripts('/assets/offline-precache.js');
 
-const CACHE='pilotdesk-v66';
+const CACHE='pilotdesk-v67';
 const GENERATED_CALCULATORS=Array.isArray(self.PILOTDESK_OFFLINE_CALCULATORS)?self.PILOTDESK_OFFLINE_CALCULATORS:[];
 const GENERATED_ASSETS=Array.isArray(self.PILOTDESK_OFFLINE_ASSETS)?self.PILOTDESK_OFFLINE_ASSETS:[];
 const CORE=[...new Set([
@@ -127,8 +127,8 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin){if((url.origin==='https://tiles.arcgis.com'&&url.pathname.startsWith('/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/'))||(url.origin==='https://unpkg.com'&&url.pathname.startsWith('/leaflet@1.9.4/dist/')))event.respondWith(packFirst(req));return;}
-  // Do not serve a cached decoder or standalone decoder script, even offline.
-  if (/^\/metar-decoder(?:\.html)?\/?$/.test(url.pathname) || /^\/assets\/metar-decoder(?:\.[^/]+)?\.js$/.test(url.pathname)) {
+  // Do not serve retired tools or their scripts from cache, even offline.
+  if (/^\/(?:metar-decoder|poh-chart-studio)(?:\.html)?\/?$/.test(url.pathname) || /^\/assets\/(?:metar-decoder|poh-chart-studio)(?:\.[^/]+)?\.js$/.test(url.pathname)) {
     event.respondWith(Promise.resolve(new Response('Not found',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})));
     return;
   }

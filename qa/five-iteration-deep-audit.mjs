@@ -163,7 +163,7 @@ for(const [canonical,owners] of canonicals)if(canonical&&owners.length>1)add(har
 const sourceRead=p=>fs.readFileSync(p,'utf8');
 const coreSource=[
   'planner.html','weather.html','airport.html','procedures.html',
-  'poh-chart-studio.html','checklist-trainer.html','flight-training.html','guides.html'
+  'checklist-trainer.html','flight-training.html','guides.html'
 ];
 for(const file of coreSource){
   const html=sourceRead(file);

@@ -23,26 +23,22 @@ function wb() {
   return {c, hint};
 }
 
-test('POH single-family trace rejects unmatched operating conditions and clears a previous result', () => {
-  const fields = {'#pcsInputX': {value: '50'}, '#pcsFamily': {value: '2000'}, '#pcsYUnit': {value: 'ft'}};
-  const c = {state: {xCal: [{x:0,y:100,v:0},{x:100,y:100,v:100}],
-    yCal: [{x:0,y:100,v:0},{x:0,y:0,v:1000}],
-    curves: [{value:2000,points:[{x:0,y:90},{x:100,y:10}]}]},
-    $: s => fields[s], draw() {}, setResult(t) { c.result = t; }};
-  vm.createContext(c);
-  run(c, functions('poh-chart-studio.js', ['cal', 'interp', 'calculate']));
-  run(c, 'calculate()');
-  assert.equal(c.state.solution.y, 500);
-  for (const value of ['3000', '1000']) {
-    fields['#pcsFamily'].value = value;
-    run(c, 'calculate()');
-    assert.equal(c.state.solution, null);
-    assert.match(c.result, /outside the traced range/);
+test('The worker never serves retired Chart Studio from an old cache', async () => {
+  const origin = 'https://www.pilot-desk.com';
+  const handlers = new Map();
+  const context = vm.createContext({
+    URL, Response, importScripts() {},
+    self: {location: {origin}, addEventListener(name, handler) { handlers.set(name, handler); }}
+  });
+  run(context, fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'));
+  for (const path of ['/poh-chart-studio.html?aircraft=fixture', '/poh-chart-studio/', '/assets/poh-chart-studio.abcdef123456.js', '/metar-decoder.html']) {
+    let response;
+    handlers.get('fetch')({request: {method: 'GET', url: origin + path}, respondWith(promise) { response = promise; }});
+    assert.ok(response, path);
+    const retired = await response;
+    assert.equal(retired.status, 404, path);
+    assert.equal(retired.headers.get('Cache-Control'), 'no-store', path);
   }
-  c.state.curves.push({value:4000,points:[{x:0,y:70},{x:100,y:10}]});
-  fields['#pcsFamily'].value = '3000';
-  run(c, 'calculate()');
-  assert.equal(c.state.solution.y, 550, 'supported two-family interpolation remains available');
 });
 
 test('W&B rejects the entire malformed envelope, including missing and extra columns', () => {

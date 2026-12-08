@@ -12,7 +12,7 @@ const sectionDefinitions = [
   },
   {
     label: 'Plan',
-    paths: ['/planner.html', '/route-planner.html', '/airport.html', '/procedures.html', '/flights.html', '/flight-brief.html', '/preflight-brief.html', '/aircraft.html', '/poh-chart-studio.html'],
+    paths: ['/planner.html', '/route-planner.html', '/airport.html', '/procedures.html', '/flights.html', '/flight-brief.html', '/preflight-brief.html', '/aircraft.html', '/guides/aircraft-performance-reference.html'],
     items: [
       ['/route-planner.html', 'Route planner', 'Route, heading, time, and fuel by leg'],
       ['/airport.html', 'Airport search', 'Runways, weather, and FAA procedures'],
@@ -21,7 +21,7 @@ const sectionDefinitions = [
       ['/flights.html', 'Saved flights', 'Return to flights you saved'],
       ['/flight-brief.html', 'Flight brief', 'Review your current flight'],
       ['/preflight-brief.html', 'Pro Preflight', 'Review your route against personal planning limits'],
-      ['/poh-chart-studio.html', 'Aircraft performance', 'Work with your approved chart data']
+      ['/guides/aircraft-performance-reference.html', 'Aircraft performance', 'Review loading, climb and chart-reading basics']
     ]
   },
   {

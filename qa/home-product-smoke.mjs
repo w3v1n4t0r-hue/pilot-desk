@@ -25,7 +25,7 @@ assert.match(logo,/object-fit:contain!important/);
 assert.match(logo,/max-width:430px/);
 // Exercise the actual URL handoff code, including invalid input and saved-flight protection.
 const begin=planner.indexOf('const startParams=new URLSearchParams(location.search);');
-const finish=planner.indexOf('rememberRoute();renderRouteSequence()}',begin);
+const finish=planner.indexOf('rememberRoute();renderRouteSequence()',begin);
 assert(begin>=0&&finish>begin,'planner URL handoff must be wired');
 const handoff=planner.slice(begin,finish);
 function run(search){

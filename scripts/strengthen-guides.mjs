@@ -44,7 +44,7 @@ const corePages={
     intro:'An aircraft profile is most useful when it keeps frequently referenced planning values in one place without pretending to replace the airplane records or approved manual. Use the Hangar to organize aircraft-specific reference information, then verify any value that affects a flight against the current POH or AFM, supplements, placards, weight-and-balance data and maintenance status for the exact airplane.',
     checks:['Confirm the exact model, variant and equipment before using a saved value.','Keep empty weight, arms, fuel capacity and performance references tied to the correct aircraft.','Treat user-entered profile data as a convenience copy, not the controlling aircraft record.','Recheck values after avionics, equipment, weighing or configuration changes.'],
     training:'For training, aircraft profiles can connect otherwise separate subjects: loading changes center of gravity, density altitude changes performance, fuel burn changes both weight and range, and equipment changes can affect legal dispatch. Use the profile as a hub that sends you back to the calculator, guide or approved chart needed for the next step.',
-    links:'<a href="/guides/weight-and-balance.html">Weight and balance guide</a> · <a href="/guides/aircraft-performance-reference.html">Performance reference</a> · <a href="/poh-chart-studio.html">POH chart practice</a>'
+    links:'<a href="/guides/weight-and-balance.html">Weight and balance guide</a> · <a href="/guides/aircraft-performance-reference.html">Performance reference</a>'
   },
   'airport.html':{
     heading:'Build an airport picture, not just a lookup',subject:'an airport review',
@@ -66,13 +66,6 @@ const corePages={
     checks:['Confirm the airport and exact procedure title before briefing it.','Use a current FAA or otherwise approved chart source for the operation.','Review frequencies, course, altitudes, notes, missed approach and minima as separate briefing items.','Check NOTAMs and current navigation-facility status when they can affect the procedure.'],
     training:'For instrument training, brief the plate in the same order every time. Start with the procedure and navigation source, then frequencies, final approach course, altitudes, minimums, timing or distance information, missed approach and any notes that change how the procedure is flown. A consistent flow reduces the chance of skipping a small but important item.',
     links:'<a href="/airport.html">Airport search</a> · <a href="/weather.html">Aviation weather</a> · <a href="/flight-training.html">Flight-training tools</a>'
-  },
-  'poh-chart-studio.html':{
-    heading:'Practice the chart-reading process, not a memorized answer',subject:'a POH chart exercise',
-    intro:'POH performance charts reward a repeatable method. Identify the chart and configuration, write down every required input, locate the surrounding chart values, interpolate only where the chart and training method allow it, and keep correction factors separate from the base chart result. The purpose of practice is to make that sequence automatic without replacing the approved manual.',
-    checks:['Use the correct aircraft, chart, configuration and units.','Identify pressure altitude, temperature, weight, wind and surface assumptions before entering the chart.','Interpolate carefully and avoid inventing precision the chart does not support.','Apply notes and correction factors in the order specified by the current POH or AFM.'],
-    training:'After finding a result, explain which variable had the greatest effect and what direction the answer would move if conditions changed. Try a hotter temperature, higher weight or different wind and predict the trend before recalculating. This builds the performance judgment needed for oral questions and real preflight planning.',
-    links:'<a href="/guides/poh-performance-chart-interpolation.html">POH interpolation guide</a> · <a href="/calculators/density-altitude/">Density altitude</a> · <a href="/guides/aircraft-performance-reference.html">Performance reference</a>'
   },
   'checklist-trainer.html':{
     heading:'Use checklist practice to build a reliable cockpit sequence',subject:'checklist practice',

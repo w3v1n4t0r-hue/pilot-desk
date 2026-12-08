@@ -16,7 +16,7 @@ near(n.totalDistance,60.04,.2,'one degree latitude');
 near(n.totalHours,n.totalDistance/120,.001,'ETE');
 near(n.totalFuel,n.totalHours*10,.001,'fuel');
 
-const required=['planner.html','route-planner.html','procedures.html','poh-chart-studio.html','checklist-trainer.html','assets/navlog-core.js','assets/route-planner.js','assets/efb-layers.js','assets/procedures.js','assets/global-nav.js','assets/checklist-trainer.css','assets/procedure-viewer.css','assets/planner-suite.css','assets/weather.css','assets/weather-fixed.js','assets/checklist-trainer.js','assets/aircraft-training.js','assets/poh-chart-studio.js','api/navdata.js','api/weather.js','api/aviation-layers.js','api/faa-map-features.js','api/tfrs.js','api/notams.js','api/procedures.js','api/procedure-pdf.js'];
+const required=['planner.html','route-planner.html','procedures.html','checklist-trainer.html','assets/navlog-core.js','assets/route-planner.js','assets/efb-layers.js','assets/procedures.js','assets/global-nav.js','assets/checklist-trainer.css','assets/procedure-viewer.css','assets/planner-suite.css','assets/weather.css','assets/weather-fixed.js','assets/checklist-trainer.js','assets/aircraft-training.js','api/navdata.js','api/weather.js','api/aviation-layers.js','api/faa-map-features.js','api/tfrs.js','api/notams.js','api/procedures.js','api/procedure-pdf.js'];
 for(const p of required)if(!fs.existsSync(p))throw new Error(`Missing ${p}`);
 
 const ct=fs.readFileSync('assets/checklist-trainer.js','utf8');
@@ -24,8 +24,6 @@ for(const s of ['pd-training-library-v2','pd-aircraft','speechSynthesis',"catego
 const trainingLink=fs.readFileSync('assets/aircraft-training.js','utf8');
 if(!trainingLink.includes('/checklist-trainer.html?aircraft='))throw new Error('Aircraft cards do not link into the training library');
 
-const pcs=fs.readFileSync('assets/poh-chart-studio.js','utf8');
-if(!pcs.includes('function interp')||!pcs.includes('xCal')||!pcs.includes('yCal')||!pcs.includes('will not extrapolate'))throw new Error('POH chart calibration/interpolation safeguards missing');
 
 const rp=fs.readFileSync('route-planner.html','utf8');
 const rpjs=fs.readFileSync('assets/route-planner.js','utf8');

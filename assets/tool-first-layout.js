@@ -3,7 +3,7 @@
 const path=location.pathname,home=path==='/'||path==='/index.html',calc=path.startsWith('/calculators/')&&!path.includes('weight-balance-builder'),guide=path.startsWith('/guides/');
 const APP_PATHS=new Set([
   '/planner.html','/airport.html','/route-planner.html','/flights.html','/flight-brief.html',
-  '/aircraft.html','/weather.html','/procedures.html','/poh-chart-studio.html','/checklist-trainer.html',
+  '/aircraft.html','/weather.html','/procedures.html','/checklist-trainer.html',
   '/flight-planning-workspace.html','/weight-balance.html','/e6b-flight-computer.html',
   '/flight-training.html','/history.html','/account.html'
 ]);

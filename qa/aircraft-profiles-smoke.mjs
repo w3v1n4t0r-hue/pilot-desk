@@ -11,7 +11,6 @@ const transfer=read('assets/aircraft-transfer.js');
 const training=read('assets/aircraft-training.js');
 const flights=read('assets/flights.js');
 const wb=read('assets/weight-balance.js');
-const poh=read('assets/poh-chart-studio.js');
 const checklist=read('assets/checklist-trainer.js');
 const bootstrap=read('assets/app-bootstrap.js');
 const css=read('assets/experience.css');
@@ -26,7 +25,6 @@ for(const target of [
  '/route-planner.html?aircraft=',
  '/weight-balance.html?aircraft=',
  '/checklist-trainer.html?aircraft=',
- '/poh-chart-studio.html?aircraft='
 ]) check(hub.includes(target),'Active-aircraft handoff missing: '+target);
 
 check(hub.includes("profile fields covered"),'Coverage language must describe saved fields, not safety readiness');
@@ -45,7 +43,6 @@ check(aircraft.includes("data.tailNumber="),'Aircraft runtime does not persist r
 check(flights.includes("requestedAircraft=p.get('aircraft')"),'New-flight flow does not honor Hangar aircraft query');
 check(training.includes("link('Weight & Balance','/weight-balance.html',id)")&&training.includes("localStorage.setItem('pd-aircraft-active',a.dataset.aircraftBinder)")&&wb.includes("localStorage.getItem('pd-aircraft-active')"),'Aircraft training binder must use canonical W&B URL while preserving aircraft context');
 check(wb.includes("get('aircraft')"),'W&B does not accept aircraft context');
-check(poh.includes("get('aircraft')"),'POH Chart Studio does not accept aircraft context');
 check(checklist.includes("get('aircraft')"),'Checklist Trainer does not accept aircraft context');
 
 check(bootstrap.includes('/assets/aircraft-profile-hub.js'),'Aircraft command center is not route-loaded');

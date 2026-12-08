@@ -2,7 +2,7 @@
 'use strict';
 const SUPABASE_URL='https://hqqgcfiaxcrzyuhtkzqg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Mj4GgPXqlild6Z_4k47Ypg_TeUvlyfQ';
-const APP_PATHS=new Set(['/tools.html','/daily/','/daily/index.html','/written-prep.html','/skill-gap.html','/planner.html','/airport.html','/route-planner.html','/flights.html','/flight-brief.html','/aircraft.html','/weather.html','/procedures.html','/poh-chart-studio.html','/checklist-trainer.html','/flight-planning-workspace.html','/weight-balance.html','/e6b-flight-computer.html','/flight-training.html','/history.html','/account.html','/pricing.html','/for-flight-schools.html']);
+const APP_PATHS=new Set(['/tools.html','/daily/','/daily/index.html','/written-prep.html','/skill-gap.html','/planner.html','/airport.html','/route-planner.html','/flights.html','/flight-brief.html','/aircraft.html','/weather.html','/procedures.html','/checklist-trainer.html','/flight-planning-workspace.html','/weight-balance.html','/e6b-flight-computer.html','/flight-training.html','/history.html','/account.html','/pricing.html','/for-flight-schools.html']);
 let sections=[];
 let searchable=[];
 

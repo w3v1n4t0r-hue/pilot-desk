@@ -58,8 +58,7 @@ function render(){
   link('Start a flight','/flights.html?aircraft='+encodeURIComponent(p.id),true),
   link('Route Planner','/route-planner.html?aircraft='+encodeURIComponent(p.id)),
   link('Weight & Balance','/weight-balance.html?aircraft='+encodeURIComponent(p.id)),
-  link('Checklist Trainer','/checklist-trainer.html?aircraft='+encodeURIComponent(p.id)),
-  link('POH Chart Studio','/poh-chart-studio.html?aircraft='+encodeURIComponent(p.id))
+  link('Checklist Trainer','/checklist-trainer.html?aircraft='+encodeURIComponent(p.id))
  );
  const edit=document.createElement('button');edit.type='button';edit.className='pd-btn secondary';edit.textContent='Edit active profile';edit.addEventListener('click',()=>{$('[data-edit="'+CSS.escape(p.id)+'"]')?.click();window.pdTrack?.('Aircraft Profile Action',{action:'edit_active'})});actions.append(edit);
  if(p.homeAirport){

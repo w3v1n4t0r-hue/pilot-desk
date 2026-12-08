@@ -117,6 +117,30 @@ try{
   assert.match(await page.locator('#rpRoutePack').textContent(),/No procedure attachments for fictional practice/);
   assert(await page.locator('#rpClearPack').isDisabled(),'Practice must not clear the previous flight’s procedure pack');
   assert.deepEqual(await readProcedurePack(),[procedure],'Reopening practice must not replace the previous flight’s pack');
+  // The saved-flight brief is a sibling entry point, not the route-planner navlog.
+  const practiceBrief=page.locator('[data-practice-brief]');
+  const storageBeforeBrief=await page.evaluate(()=>['pd-saved-flights','pd-route-procedures','pd-route-draft-v1'].map(key=>localStorage.getItem(key)));
+  const briefHref=await page.locator('#pdReviewFlight').getAttribute('href');
+  assert.equal(briefHref,'/flight-brief.html?id='+encodeURIComponent(savedId));
+  await go(briefHref);
+  await practiceBrief.waitFor({state:'visible',timeout:4000});
+  assert.match(await practiceBrief.textContent(),/Contains fictional practice waypoints.*Not for flight planning/);
+  assert.equal(await practiceBrief.getByRole('link',{name:'Reopen practice navlog'}).getAttribute('href'),'/route-planner.html?flight='+encodeURIComponent(savedId));
+  assert.equal(await page.getByRole('button',{name:'Print brief'}).count(),0,'Practice must not offer an operational brief printout');
+  assert.deepEqual(await page.evaluate(()=>['pd-saved-flights','pd-route-procedures','pd-route-draft-v1'].map(key=>localStorage.getItem(key))),storageBeforeBrief,'Opening the practice brief must not write to saved flights, the draft or procedures');
+  const briefBox=await practiceBrief.boundingBox();
+  assert(briefBox&&briefBox.x>=0&&briefBox.x+briefBox.width<=width,'Practice brief warning must fit on screen');
+  assert.deepEqual(flightRequests,[],'Practice briefs must not call live aviation endpoints.');
+  await practiceBrief.getByRole('link',{name:'Reopen practice navlog'}).click();
+  await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
+  assert.match(await label.textContent(),/Contains fictional practice waypoints/);
+  await go('/flight-brief.html');
+  await practiceBrief.waitFor({state:'visible'});
+  assert.equal(await practiceBrief.getByRole('link').getAttribute('href'),'/route-planner.html');
+  await go('/flight-brief.html?route='+encodeURIComponent('REAL-MANUAL,39,-90 practice-mid,47,-98'));
+  await practiceBrief.waitFor({state:'visible'});
+  assert.equal(await practiceBrief.getByRole('link').getAttribute('href'),lesson);
+  assert.deepEqual(flightRequests,[],'Direct and latest practice briefs must also stay local');
   await go('/route-planner.html?flight=existing');
   await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===1);
   assert.equal(await label.count(),0,'Ordinary saved flights must not be marked as practice');
@@ -127,6 +151,6 @@ try{
   assert.deepEqual(telemetryLeaks,[],'No worksheet or pre-existing draft values in analytics requests');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(`PASS ${width}px: practice opt-in → navlog → save → reopen with visible fictional-data warning and isolated procedure pack`);
+  console.log(`PASS ${width}px: practice opt-in → navlog → save → reopen with visible fictional-data warning, isolated procedure pack and local-only brief handoff`);
  }
 }finally{await browser.close()}

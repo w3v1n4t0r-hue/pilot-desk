@@ -81,6 +81,9 @@ try{
   assert.equal(await load.isDisabled(),true);
   await page.locator('#rpCanvasView').selectOption('navlog');
   assert.equal(await page.locator('.rp-leg-row').count(),2);
+  const label=page.locator('#rpNavlog [data-rp-practice-label]');
+  assert.equal(await label.count(),1,'The rendered navlog must identify fictional practice data');
+  assert.match(await label.textContent(),/Contains fictional practice waypoints.*Not for flight planning/);
   assert.deepEqual(flightRequests,[],'Fictional waypoints must not be sent to live aviation endpoints.');
   await page.getByRole('button',{name:'Close planning tool'}).click();
   await page.locator('#rpSaveFlight').click();
@@ -92,10 +95,23 @@ try{
   await go(planner+'&flight='+encodeURIComponent(savedId));
   await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
   assert.equal(await page.locator('#rpPracticeLesson').count(),0,'A saved-flight URL takes precedence over lesson mode');
+  assert.match(await label.textContent(),/Contains fictional practice waypoints.*Not for flight planning/);
+  await go('/route-planner.html?flight='+encodeURIComponent(savedId));
+  await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
+  assert.match(await label.textContent(),/Contains fictional practice waypoints.*Not for flight planning/);
+  await page.getByRole('button',{name:'Open route planner',exact:false}).click();
+  await page.getByRole('button',{name:'Navlog',exact:true}).click();
+  await label.waitFor({state:'visible'});
+  const labelBox=await label.boundingBox();
+  assert(labelBox&&labelBox.x>=0&&labelBox.x+labelBox.width<=width,'Practice note must fit on screen');
+  await go('/route-planner.html?flight=existing');
+  await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===1);
+  assert.equal(await label.count(),0,'Ordinary saved flights must not be marked as practice');
+  assert.match(await page.locator('#rpNavlog').textContent(),/OLD-A/);
   assert.deepEqual(flightRequests,[],'Saved fictional waypoints must stay local during reopening');
   assert.deepEqual(telemetryLeaks,[],'No worksheet or pre-existing draft values in analytics requests');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(`PASS ${width}px: CFI → lesson → explicit practice opt-in → accurate navlog; no live aviation lookups`);
+  console.log(`PASS ${width}px: practice opt-in → navlog → save → reopen with visible fictional-data warning; ordinary saved route unaffected`);
  }
 }finally{await browser.close()}

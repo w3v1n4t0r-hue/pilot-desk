@@ -138,7 +138,7 @@ ok(/glide ratio/i.test(glide),'Glide calculator lost glide-ratio explanation');
 ok(/POH|AFM/i.test(glide),'Glide calculator lost aircraft-source warning');
 
 
-const coreHumanPages=['planner.html','weather.html','airport.html','procedures.html','poh-chart-studio.html','checklist-trainer.html','flight-training.html','guides.html'];
+const coreHumanPages=['planner.html','weather.html','airport.html','procedures.html','checklist-trainer.html','flight-training.html','guides.html'];
 for(const file of coreHumanPages){
   const html=fs.readFileSync(file,'utf8').replace(/<script\b[\s\S]*?<\/script>/gi,' ').replace(/<style\b[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
   for(const phrase of ['Checks for this workflow','Training use for this tool','Continue from here']){

@@ -6,7 +6,6 @@ const page=fs.readFileSync('for-cfis.html','utf8');
 const js=fs.readFileSync('assets/cfi-toolkit.js','utf8');
 const css=fs.readFileSync('assets/experience.css','utf8');
 const checklist=fs.readFileSync('checklist-trainer.html','utf8');
-const poh=fs.readFileSync('poh-chart-studio.html','utf8');
 
 for(const needle of [
   'Teach the decision, then check the math.',
@@ -30,7 +29,7 @@ check(css.includes('.pd-cfi-scenario-grid'),'CFI scenario layout missing');
 check(css.includes('.pd-cfi-workflow'),'CFI lesson workflow styling missing');
 check(css.includes('@media(max-width:700px)'),'CFI mobile layout guard missing');
 
-for(const [name,html] of [['Checklist Trainer',checklist],['POH Chart Studio',poh]]){
+for(const [name,html] of [['Checklist Trainer',checklist]]){
   check(html.includes('<img src="/assets/icon.svg"'),`${name} does not use official PilotDesk logo`);
   check(!html.includes('viewBox="0 0 64 40"'),`${name} retired inline airplane logo returned`);
 }

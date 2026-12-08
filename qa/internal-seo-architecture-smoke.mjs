@@ -30,7 +30,7 @@ check(!guides.includes('viewBox="0 0 64 40"'),'Retired Guides hub airplane logo 
 const clusterChecks=[
  ['weather',weather,['/calculators/density-altitude/','/calculators/pressure-altitude/','/calculators/crosswind/','/training/instrument-rating.html']],
  ['navigation',nav,['/calculators/wind-triangle/','/calculators/time-speed-distance/','/route-planner.html','/training/private-pilot.html']],
- ['performance',perf,['/calculators/density-altitude/','/calculators/climb-gradient/','/calculators/glide-range/','/weight-balance.html','/poh-chart-studio.html']],
+ ['performance',perf,['/calculators/density-altitude/','/calculators/climb-gradient/','/calculators/glide-range/','/weight-balance.html','/guides/poh-performance-chart-interpolation.html']],
  ['conversions',conv,['/calculators/speed-conversion/','/calculators/pressure-conversion/','/calculators/weight-conversion/','/e6b-flight-computer.html']],
  ['e6b',e6b,['/guides/wind-triangle.html','/calculators/wind-triangle/','/calculators/fuel-required/','/guides/pilot-math-formulas.html']],
  ['multi',multi,['/guides/vmc-vs-vyse.html','/guides/critical-engine-multiengine.html','/guides/single-engine-climb-performance.html','/training/multiengine.html']]

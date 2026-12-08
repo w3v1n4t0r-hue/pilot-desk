@@ -8,7 +8,8 @@ const root=path.resolve(process.env.PILOTDESK_TEST_ROOT||'dist');
 const fixture={js:process.env.PILOTDESK_LEAFLET_JS,css:process.env.PILOTDESK_LEAFLET_CSS};
 assert(fixture.js&&fixture.css,'Provide Leaflet fixture paths');
 const draft=JSON.stringify({values:{rpRoute:'OLD-A,40,-90 OLD-B,40.5,-90',rpTas:'95'},savedAt:12345});
-const existing={id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234};
+const procedure={station:'QA01',name:'Earlier route fixture',type:'APD',pdfUrl:'https://example.invalid/chart.pdf'};
+const existing={procedures:[procedure],id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234};
 const lesson='/training/cross-country-navlog.html';
 const planner='/route-planner.html?lesson=xc-navlog';
 const origin='https://pd.test';
@@ -28,10 +29,13 @@ try{
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
    return route.fulfill({path:file,contentType:/\.(mjs|js)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined});
   });
-  await context.addInitScript(({draft,existing})=>{
+  await context.addInitScript(({draft,existing,procedure})=>{
+   if(sessionStorage.getItem('qa-route-fixtures-seeded'))return;
+   sessionStorage.setItem('qa-route-fixtures-seeded','1');
    if(!localStorage.getItem('pd-route-draft-v1'))localStorage.setItem('pd-route-draft-v1',draft);
    if(!localStorage.getItem('pd-saved-flights'))localStorage.setItem('pd-saved-flights',JSON.stringify([existing]));
-  },{draft,existing});
+   if(!localStorage.getItem('pd-route-procedures'))localStorage.setItem('pd-route-procedures',JSON.stringify([procedure]));
+  },{draft,existing,procedure});
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
   const go=p=>page.goto(origin+p,{waitUntil:'domcontentloaded'});
@@ -91,7 +95,11 @@ try{
   const savedId=new URL(page.url()).searchParams.get('flight');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pd-saved-flights')));
   assert.deepEqual(saved.find(f=>f.id==='existing'),existing);
-  assert.match(saved.find(f=>f.id===savedId).route,/^PRACTICE-NORTH/);
+  const savedSample=saved.find(f=>f.id===savedId);
+  assert.match(savedSample.route,/^PRACTICE-NORTH/);
+  assert.deepEqual(savedSample.procedures,[],'The practice flight must not inherit the previous flight’s procedure attachments');
+  const readProcedurePack=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pd-route-procedures')));
+  assert.deepEqual(await readProcedurePack(),[procedure]);
   await go(planner+'&flight='+encodeURIComponent(savedId));
   await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
   assert.equal(await page.locator('#rpPracticeLesson').count(),0,'A saved-flight URL takes precedence over lesson mode');
@@ -104,14 +112,21 @@ try{
   await label.waitFor({state:'visible'});
   const labelBox=await label.boundingBox();
   assert(labelBox&&labelBox.x>=0&&labelBox.x+labelBox.width<=width,'Practice note must fit on screen');
+  await page.getByRole('button',{name:'Close planning tool'}).click();
+  await page.locator('#rpCanvasView').selectOption('procedures');
+  assert.match(await page.locator('#rpRoutePack').textContent(),/No procedure attachments for fictional practice/);
+  assert(await page.locator('#rpClearPack').isDisabled(),'Practice must not clear the previous flight’s procedure pack');
+  assert.deepEqual(await readProcedurePack(),[procedure],'Reopening practice must not replace the previous flight’s pack');
   await go('/route-planner.html?flight=existing');
   await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===1);
   assert.equal(await label.count(),0,'Ordinary saved flights must not be marked as practice');
   assert.match(await page.locator('#rpNavlog').textContent(),/OLD-A/);
+  assert.match(await page.locator('#rpRoutePack').textContent(),/Earlier route fixture/);
+  assert.equal(await page.locator('#rpClearPack').isDisabled(),false);
   assert.deepEqual(flightRequests,[],'Saved fictional waypoints must stay local during reopening');
   assert.deepEqual(telemetryLeaks,[],'No worksheet or pre-existing draft values in analytics requests');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(`PASS ${width}px: practice opt-in → navlog → save → reopen with visible fictional-data warning; ordinary saved route unaffected`);
+  console.log(`PASS ${width}px: practice opt-in → navlog → save → reopen with visible fictional-data warning and isolated procedure pack`);
  }
 }finally{await browser.close()}

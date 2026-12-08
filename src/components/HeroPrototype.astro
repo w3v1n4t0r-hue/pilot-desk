@@ -1,4 +1,5 @@
 ---
+const showPractice = ['/', '/index.html'].includes(Astro.url.pathname);
 const scenes = [
   {
     "key": "plan",
@@ -59,7 +60,10 @@ function columns(col = 0) {
         <span class="hp-scene-unavailable" hidden>Scene preview unavailable.</span>
       </div>
       <div class="hp-copy"><span class="hp-kicker">{scene.label}</span><h2>{scene.title}</h2><p>{scene.copy}</p></div>
-      <div class="hp-action"><a class="hp-cta" href={scene.href} data-planner-draft-link={scene.key === 'plan' ? '' : undefined}>{scene.action}</a></div>
+      <div class:list={['hp-action', { 'hp-action-practice': scene.key === 'plan' && showPractice }]}>
+        <a class="hp-cta" href={scene.href} data-planner-draft-link={scene.key === 'plan' ? '' : undefined}>{scene.action}</a>
+        {scene.key === 'plan' && showPractice && <a class="hp-practice-link" href="/route-planner.html?lesson=xc-navlog">Try a sample flight</a>}
+      </div>
     </section>)}
   </div></div>
   <div class="hp-controls" aria-label="Slideshow navigation"><button class="hp-arrow hp-prev" type="button" data-hero-prev aria-label="Previous slide">&#10094;</button><button class="hp-arrow hp-next" type="button" data-hero-next aria-label="Next slide">&#10095;</button></div>

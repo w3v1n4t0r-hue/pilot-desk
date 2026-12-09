@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {runInNewContext} from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const failures=[];const ok=(c,m)=>{if(!c)failures.push(m)};
 const must=[
@@ -50,6 +51,51 @@ const submit=read('scripts/submit-indexnow.py');ok(submit.includes("glob('sitema
 
 const sourcePages=[...must.filter(p=>p.endsWith('.html')),'flight-training.html','for-flight-schools.html'];
 for(const p of sourcePages){const h=read(p);ok((h.match(/<h1\b/g)||[]).length===1,`${p} must have one H1`);ok(/rel="canonical"/.test(h),`${p} missing canonical`);ok(/faa\.gov|current approved|exact aircraft POH\/AFM|controlling source/i.test(h),`${p} missing source/verification language`);ok(!/\b(seamless|effortless|powerful|game-changing|revolutionary|unlock|elevate)\b/i.test(h),`${p} contains marketing/AI-ish filler`)}
+const schoolPage=read('for-flight-schools.html');
+const packMarkup=schoolPage.match(/<section data-pd-resource-pack>[\s\S]*?<\/section>/)?.[0]||'';
+const schoolScript='assets/school-resource-pack.js';
+const worksheet='/training/cross-country-navlog.html';
+const cardPaths=markup=>[...markup.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-school-pack-link\b[^>]*>/g)].map(match=>match[1]);
+const packPaths=cardPaths(packMarkup);
+const linkedPaths=cardPaths(schoolPage);
+const expectedSchoolLinks=[worksheet,'/guides/pilot-math-cheat-sheet.html','/daily/','/e6b-flight-computer.html','/calculators/crosswind/','/calculators/density-altitude/','/flight-training.html','/embed.html'];
+ok(expectedSchoolLinks.every(url=>linkedPaths.filter(path=>path===url).length===1),'school pack must keep every existing resource and the guest worksheet exactly once');
+if(fs.existsSync('dist/for-flight-schools.html')) {
+  const builtSchool=read('dist/for-flight-schools.html');
+  const builtScript=builtSchool.match(/src="(\/assets\/school-resource-pack\.[0-9a-f]+\.js)"/)?.[1];
+  ok(builtScript&&fs.existsSync('dist'+builtScript),'release must load the fingerprinted clipboard script, not leave a dead button');
+}
+ok(schoolPage.includes(`src="/${schoolScript}"`)&&fs.existsSync(schoolScript),'flight-school resource pack must load its own clipboard script');
+ok(packPaths.filter(path=>path===worksheet).length===1,'flight-school resource pack must link once to the guest worksheet');
+ok(/data-school-pack-controls hidden/.test(packMarkup)&&/data-school-pack-status role="status"/.test(packMarkup),'school-pack clipboard UI must hide until supported and announce its result');
+if(fs.existsSync(schoolScript)) {
+  for(const mode of ['available','denied','missing']) {
+    const links=linkedPaths.map(href=>({href,getAttribute:name=>name==='href'?href:null,querySelector:()=>null,textContent:href}));
+    const packLinks=links.filter(link=>packPaths.includes(link.href));
+    const writes=[];
+    let click;
+    const status={textContent:''};
+    const button={addEventListener:(event,handler)=>{if(event==='click')click=handler;}};
+    const controls={hidden:true,querySelector:selector=>selector==='[data-copy-school-pack]'?button:selector==='[data-school-pack-status]'?status:null};
+    const pack={querySelector:selector=>selector==='[data-school-pack-controls]'?controls:null,querySelectorAll:()=>packLinks,contains:link=>packLinks.includes(link)};
+    const clipboard=mode==='missing'?undefined:{writeText:async text=>{if(mode==='denied')throw new Error('Permission denied');writes.push(text);}};
+    runInNewContext(read(schoolScript),{URL,navigator:{clipboard},document:{querySelector:()=>pack,querySelectorAll:()=>links}});
+    if(mode==='missing') {
+      ok(controls.hidden&&!click,'copy button must stay hidden without clipboard support');
+    } else {
+      ok(!controls.hidden&&typeof click==='function','copy button must be functional when clipboard support is present');
+      await click?.();
+      if(mode==='available') {
+        const urls=writes[0]?.split('\n').slice(1).map(row=>row.split(': ').at(-1))||[];
+        const canonical=path=>`https://www.pilot-desk.com${path}`;
+        ok(writes.length===1&&urls.length===linkedPaths.length&&linkedPaths.every(path=>urls.includes(canonical(path)))&&urls.filter(url=>url===canonical(worksheet)).length===1,'copied school pack must include each canonical resource URL, including the guest worksheet');
+        ok(status.textContent==='Resource links copied.','copy success must be announced');
+      } else {
+        ok(!writes.length&&status.textContent.includes('open and share each link'),'copy failure must leave a way to share links individually');
+      }
+    }
+  }
+}
 const c172=read('guides/cessna-172-glide-distance.html');ok(c172.includes('noindex,follow')&&c172.includes('/guides/glide-range.html#aircraft-data'),'C172 fallback must send readers to the consolidated aircraft-data section');
 const glideSource=read('guides/glide-range.html');ok(glideSource.includes('id="aircraft-data"')&&glideSource.includes('not Cessna performance data'),'consolidated guide must distinguish hypothetical math from aircraft performance');
 const avgas=read('guides/avgas-weight-per-gallon.html');ok(avgas.includes('6.01 lb per U.S. gallon at 59°F'),'Avgas guide standard value/source note missing');
@@ -64,4 +110,4 @@ ok(!sw.includes("'/assets/navigation-data.js'")&&!sw.includes("'/assets/flight-s
 ok(sw.includes('migrateCalculatorEntries')&&sw.includes('networkOnlyPath'),'service worker must preserve calculator caches while keeping live APIs network-only');
 
 if(failures.length){console.error(`Growth + retention check failed (${failures.length})`);for(const x of failures)console.error(' - '+x);process.exit(1)}
-console.log('Growth + retention smoke check passed: native Astro discovery, Daily/Written Prep/account retention paths, responsive shared UI, SEO discovery, and deterministic offline coverage remain intact without retired shell layers.');
+console.log('Growth + retention smoke check passed: native Astro discovery, Daily/Written Prep/account retention paths, responsive shared UI, SEO discovery, school resource sharing, and deterministic offline coverage remain intact without retired shell layers.');

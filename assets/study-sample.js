@@ -9,7 +9,7 @@ function init(){
    correct:0,
    why:'At a fixed pressure altitude, warmer air raises density altitude. The FAA sample figure shows roughly a 1,000-foot increase for this change.',
    source:'FAA PAR sample / FAA-CT-8080-2H Figure 8',
-   figure:'https://www.faa.gov/sites/faa.gov/files/training_testing/testing/supplements/sport_rec_private_akts.pdf'
+   figure:'https://www.faa.gov/sites/faa.gov/files/2022-11/Density_Altitude_lg.pdf'
   },
   {
    q:'To act as PIC under IFR, which recent instrument experience must be completed within the applicable preceding six-calendar-month period in the same category?',
@@ -28,12 +28,19 @@ function init(){
  ];
  let index=0,score=0;
  const title=host.querySelector('[data-sample-question]'),options=host.querySelector('[data-sample-options]'),feedback=host.querySelector('[data-sample-feedback]'),next=host.querySelector('[data-sample-next]');
+ const figure=document.createElement('p');figure.hidden=true;options.before(figure);
  function render(){
   const item=items[index];title.textContent=`${index+1} of ${items.length} · ${item.q}`;options.replaceChildren();feedback.replaceChildren();next.hidden=true;
+  figure.replaceChildren();figure.hidden=!item.figure;
+  if(item.figure){
+   const a=document.createElement('a');
+   a.href=item.figure;a.target='_blank';a.rel='noopener';
+   a.textContent='Open FAA Figure 8: density altitude (PDF, new tab)';
+   figure.append(a);
+  }
   item.a.forEach((txt,i)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.addEventListener('click',()=>{
    [...options.children].forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');if(i===item.correct)score++;
    const p=document.createElement('span');p.textContent=(i===item.correct?'Correct. ':'Review this one. ')+item.why+' Source: '+item.source+'.';feedback.append(p);
-   if(item.figure){const a=document.createElement('a');a.href=item.figure;a.target='_blank';a.rel='noopener';a.textContent=' Open official FAA figure ↗';feedback.append(a)}
    next.hidden=false;next.textContent=index<items.length-1?'Next question':'See sample score';
   });options.append(b)})
  }

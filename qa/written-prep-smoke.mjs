@@ -325,8 +325,10 @@ has(js,"encodeURIComponent('/written-prep.html'+location.search)",'Sign-in must 
  const src=samplePage.match(/<script\b[^>]*\bsrc="(\/assets\/study-sample(?:\.[^"/]+)?\.js)"[^>]*>/)?.[1];
  ok(Boolean(src),'Written Prep must load its guest sample script');
  if(src){
+  let activeElement;
   const node=(tag)=>({
    tag,children:[],hidden:false,disabled:false,textContent:'',attrs:{},events:{},
+   focus(){activeElement=this},
    append(...items){this.children.push(...items)},
    replaceChildren(...items){this.children=[...items];this.textContent=''},
    setAttribute(key,value){this.attrs[key]=value},
@@ -350,9 +352,10 @@ has(js,"encodeURIComponent('/written-prep.html'+location.search)",'Sign-in must 
    ok(options.children.length===3,'Each guest sample question must render three choices');
    options.children[answer]?.click();
    options.children[answer]?.click();
-   ok(options.children.every(button=>button.disabled)&&!next.hidden,'A guest sample answer should grade once and reveal Next');
+   ok(options.children.every(button=>button.disabled)&&!next.hidden&&activeElement===next,'A guest sample answer should grade once and focus Next');
    ok(visibleLinks().length===(index===0?1:0),'The chart should remain only on its own question');
    next.click();
+   ok(activeElement===question&&question.tabIndex===-1,'Next should focus the updated prompt or score without adding a tab stop');
   }
   ok(question.textContent==='Sample complete: 2 of 3 correct'&&options.children.length===0&&visibleLinks().length===0&&next.hidden,'Guest sample must retain correct scoring and clear controls after the last answer');
  }

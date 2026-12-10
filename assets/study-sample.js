@@ -28,6 +28,7 @@ function init(){
  ];
  let index=0,score=0;
  const title=host.querySelector('[data-sample-question]'),options=host.querySelector('[data-sample-options]'),feedback=host.querySelector('[data-sample-feedback]'),next=host.querySelector('[data-sample-next]');
+ title.tabIndex=-1;
  const figure=document.createElement('p');figure.hidden=true;options.before(figure);
  function render(){
   const item=items[index];title.textContent=`${index+1} of ${items.length} · ${item.q}`;options.replaceChildren();feedback.replaceChildren();next.hidden=true;
@@ -42,9 +43,10 @@ function init(){
    [...options.children].forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');if(i===item.correct)score++;
    const p=document.createElement('span');p.textContent=(i===item.correct?'Correct. ':'Review this one. ')+item.why+' Source: '+item.source+'.';feedback.append(p);
    next.hidden=false;next.textContent=index<items.length-1?'Next question':'See sample score';
+   next.focus();
   });options.append(b)})
  }
- next.addEventListener('click',()=>{index++;if(index<items.length)return render();title.textContent=`Sample complete: ${score} of ${items.length} correct`;options.replaceChildren();feedback.textContent='Choose a test below to continue practicing.';next.hidden=true});
+ next.addEventListener('click',()=>{index++;if(index<items.length){render();title.focus();return;}title.textContent=`Sample complete: ${score} of ${items.length} correct`;options.replaceChildren();feedback.textContent='Choose a test below to continue practicing.';next.hidden=true;title.focus()});
  render();
 }
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init,{once:true}):init();

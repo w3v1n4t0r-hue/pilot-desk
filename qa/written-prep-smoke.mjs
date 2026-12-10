@@ -317,5 +317,46 @@ for(const q of privatePath)ok(q.choiceExplanations.every(x=>x.length>=50),`${q.i
 has(js,"state.topic=params.get('topic')||'all'",'Study lessons must select a practice subject through the URL');
 has(js,"encodeURIComponent('/written-prep.html'+location.search)",'Sign-in must preserve the selected practice track and topic');
 
+
+// Exercise the guest sample independently of auth and the scored question bank.
+{
+ const built=fs.existsSync('dist/written-prep.html')?'dist/':'';
+ const samplePage=built?read(built+'written-prep.html'):html;
+ const src=samplePage.match(/<script\b[^>]*\bsrc="(\/assets\/study-sample(?:\.[^"/]+)?\.js)"[^>]*>/)?.[1];
+ ok(Boolean(src),'Written Prep must load its guest sample script');
+ if(src){
+  const node=(tag)=>({
+   tag,children:[],hidden:false,disabled:false,textContent:'',attrs:{},events:{},
+   append(...items){this.children.push(...items)},
+   replaceChildren(...items){this.children=[...items];this.textContent=''},
+   setAttribute(key,value){this.attrs[key]=value},
+   addEventListener(type,handler){this.events[type]=handler},
+   click(){if(!this.disabled)this.events.click?.()},
+  });
+  const question=node('h3'),options=node('div'),feedback=node('p'),next=node('button');
+  const children=[question,options,feedback,next];
+  const sampleFields={'[data-sample-question]':question,'[data-sample-options]':options,'[data-sample-feedback]':feedback,'[data-sample-next]':next};
+  const host={querySelector:selector=>sampleFields[selector]};
+  options.before=element=>children.splice(children.indexOf(options),0,element);
+  const document={readyState:'complete',getElementById:id=>id==='pdStudySample'?host:null,createElement:node};
+  vm.runInNewContext(read(built+src.slice(1)),{document});
+  const visibleLinks=()=>children.filter(element=>!element.hidden).flatMap(element=>element.children.filter(c=>c.tag==='a'));
+  const [chart]=visibleLinks();
+  const chartIndex=children.findIndex(element=>element.children.includes(chart));
+  ok(visibleLinks().length===1&&chartIndex>children.indexOf(question)&&chartIndex<children.indexOf(options),'FAA chart must precede the guest sample choices before grading');
+  ok(chart?.href==='https://www.faa.gov/sites/faa.gov/files/2022-11/Density_Altitude_lg.pdf'&&chart.target==='_blank'&&chart.rel==='noopener'&&/new tab/i.test(chart.textContent),'Figure 8 link must clearly open the official one-page chart in a new tab');
+  ok(feedback.textContent===''&&feedback.children.length===0&&next.hidden,'Sample must not reveal the explanation before answering');
+  for(const [index,answer] of [1,0,2].entries()){
+   ok(options.children.length===3,'Each guest sample question must render three choices');
+   options.children[answer]?.click();
+   options.children[answer]?.click();
+   ok(options.children.every(button=>button.disabled)&&!next.hidden,'A guest sample answer should grade once and reveal Next');
+   ok(visibleLinks().length===(index===0?1:0),'The chart should remain only on its own question');
+   next.click();
+  }
+  ok(question.textContent==='Sample complete: 2 of 3 correct'&&options.children.length===0&&visibleLinks().length===0&&next.hidden,'Guest sample must retain correct scoring and clear controls after the last answer');
+ }
+}
+
 if(failures.length){console.error('Written Prep checks failed:\n- '+failures.join('\n- '));process.exit(1)}
 console.log(`Written Prep checks passed: ${bankManifest.totalQuestionCount} curated live questions; generated template families excluded, ${figureQuestions.length} FAA-figure items, exact FAA samples, per-choice rationales, secure grading, standards mapping, and account persistence verified.`);

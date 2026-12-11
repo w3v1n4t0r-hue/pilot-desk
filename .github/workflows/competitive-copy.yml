@@ -44,6 +44,11 @@ on:
       - 'src/components/HomePlans.astro'
       - 'assets/home-desk.css'
       - 'assets/route-planner.*'
+      - 'assets/chart-tiles.js'
+      - 'qa/chart-tiles-browser.mjs'
+      - 'assets/public-layer*.mjs'
+      - 'assets/route-public-layers.mjs'
+      - 'qa/layer-zoom-browser.mjs'
       - 'route-planner.html'
       - 'pricing.html'
       - 'written-prep.html'
@@ -67,6 +72,7 @@ jobs:
       PILOTDESK_TEST_ROOT: dist
       PILOTDESK_LEAFLET_JS: /tmp/pilotdesk-leaflet.js
       PILOTDESK_LEAFLET_CSS: /tmp/pilotdesk-leaflet.css
+      PILOTDESK_CHART_TILE_FIXTURE: /tmp/pilotdesk-chart-tile.png
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +86,8 @@ jobs:
         run: |
           curl -fsSL --retry 3 https://unpkg.com/leaflet@1.9.4/dist/leaflet.js -o "$PILOTDESK_LEAFLET_JS"
           curl -fsSL --retry 3 https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o "$PILOTDESK_LEAFLET_CSS"
+      - name: Fetch chart image fixture
+        run: curl -fsSL --retry 3 https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/12/1709/1121 -o /tmp/pilotdesk-chart-tile.png
       - name: Check navigation and aircraft regressions
         run: |
           node qa/navigation-overlap-browser.mjs
@@ -90,6 +98,8 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           node qa/competitive-copy-browser.mjs
           node qa/tool-startup-browser.mjs
+          node qa/layer-zoom-browser.mjs
+          node qa/chart-tiles-browser.mjs
       - name: Check airport, study, and saved-flight journeys
         run: |
           node qa/airport-panel-browser.mjs

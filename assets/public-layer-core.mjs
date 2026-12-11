@@ -28,3 +28,11 @@ export function faaQueryUrl(product,bounds){
  const params=new URLSearchParams({where:'1=1',geometry:[bounds[1],bounds[0],bounds[3],bounds[2]].join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'*',returnGeometry:'true',resultRecordCount:'2000',f:'geojson'});
  return 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/ArcGIS/rest/services/'+services[product]+'/FeatureServer/0/query?'+params;
 }
+
+// Both native and public overlays report status in the route-planner menu.
+export function layerStatusLabel(message){
+ const text=String(message||'');
+ if(/^zoom\b/i.test(text))return 'Zoom in';
+ for(const [pattern,label] of [[/^Unavailable/i,'Unavailable'],[/^Partial/i,'Partial'],[/^No /i,'No data'],[/^Outside/i,'Outside coverage'],[/^Loading/i,'Loading']])if(pattern.test(text))return label;
+ return '';
+}

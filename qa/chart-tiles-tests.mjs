@@ -13,13 +13,13 @@ for(const chart of Object.values(T.charts)){
   assert.equal(o.keepBuffer,1);assert.equal(o.updateWhenIdle,true);assert.equal(o.updateWhenZooming,false);
  }
 }
-assert.equal(T.options(T.charts.sectional,{width:800,height:600,pixelRatio:1}).tileSize,256,'Standard-density screens should use native FAA tiles');
-assert.equal(T.options(T.charts.sectional,{pixelRatio:2}).tileSize,256,'Unknown memory should use the conservative native tile size');
-assert.equal(T.options(T.charts.sectional,{pixelRatio:2,memory:8}).tileSize,128,'Capable high-DPI screens should receive one sharper source level');
+assert.equal(T.options(T.charts.sectional,{width:800,height:600,pixelRatio:1}).tileSize,64,'Charts should load two sharper FAA levels on standard displays');
+assert.equal(T.options(T.charts.sectional,{pixelRatio:2}).tileSize,64,'Missing device-memory information must not force grainy tiles');
+assert.equal(T.options(T.charts.sectional,{pixelRatio:2,memory:8}).tileSize,64,'High-DPI displays should receive two sharper source levels');
 for(const env of [{pixelRatio:2,memory:2},{pixelRatio:2,memory:8,connection:{saveData:true}},{pixelRatio:2,memory:8,connection:{effectiveType:'3g'}}])assert.equal(T.options(T.charts.sectional,env).tileSize,256,'Constrained devices should avoid extra tile requests');
 const html=fs.readFileSync('route-planner.html','utf8');
 assert.ok(html.indexOf('/assets/chart-tiles.js')<html.indexOf('/assets/route-planner.js'));
-console.log('Chart tile checks passed: FAA source limits, native tiles on standard/constrained devices, bounded high-DPI oversampling and script order.');
+console.log('Chart tile checks passed: FAA source limits, earlier high-resolution detail, conservative data-saver mode and script order.');
 
 // Georeferenced overviews persist beneath detailed tiles without recreating images on every zoom.
 const {default:vm}=await import('node:vm');
@@ -37,4 +37,4 @@ console.log('Chart overview bounds, persistent layers, date labeling and chart s
 
 assert.ok(!planner.includes("World_Topo_Map"));
 assert.ok(planner.includes("overviewPane.style.zIndex='190'"));
-assert.equal(T.options(T.charts.sectional).minZoom,T.charts.sectional.minNativeZoom);
+assert.equal(T.options(T.charts.sectional).minZoom,6,'Detailed sectional tiles should replace the overview at zoom 6');

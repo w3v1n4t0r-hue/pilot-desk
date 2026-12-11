@@ -90,10 +90,29 @@ try{
   assert.match(await label.textContent(),/Contains fictional practice waypoints.*Not for flight planning/);
   assert.deepEqual(flightRequests,[],'Fictional waypoints must not be sent to live aviation endpoints.');
   await page.getByRole('button',{name:'Close planning tool'}).click();
-  await page.locator('#rpSaveFlight').click();
+  await page.waitForFunction(()=>document.querySelector('#rpCanvasView').value==='route');
+  await page.evaluate(()=>{
+   const access=window.PilotDeskProAccess;
+   const pending=[];
+   // Hold the entitlement check open to model a slow billing readiness response.
+   window.qaPendingSave=pending;
+   const canCreate=access.canCreate;
+   access.canCreate=(...args)=>new Promise((resolve,reject)=>pending.push(()=>Promise.resolve(canCreate(...args)).then(resolve,reject)));
+  });
+  await page.locator('#rpSaveFlight').focus();
+  await page.keyboard.press('Enter');
+  // Dispatch a second click directly so the test exercises the code guard,
+  // even when a browser or assistive tool ignores the pending button state.
+  await page.locator('#rpSaveFlight').dispatchEvent('click');
+  assert.equal(await page.evaluate(()=>window.qaPendingSave.length),1,'Repeated activation must start only one save');
+  assert.equal(await page.locator('#rpSaveFlight').getAttribute('aria-disabled'),'true');
+  assert.equal(await page.locator('#rpSaveFlight').evaluate(e=>e===document.activeElement),true,'A pending save must preserve keyboard focus');
+  await page.evaluate(()=>window.qaPendingSave.splice(0).forEach(release=>release()));
   await page.waitForFunction(()=>Boolean(new URLSearchParams(location.search).get('flight')));
+  assert.equal(await page.locator('#rpSaveFlight').getAttribute('aria-disabled'),null,'Save should be available after completion');
   const savedId=new URL(page.url()).searchParams.get('flight');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pd-saved-flights')));
+  assert.equal(saved.length,2,'Two quick save activations must consume only one saved-flight slot');
   assert.deepEqual(saved.find(f=>f.id==='existing'),existing);
   const savedSample=saved.find(f=>f.id===savedId);
   assert.match(savedSample.route,/^PRACTICE-NORTH/);

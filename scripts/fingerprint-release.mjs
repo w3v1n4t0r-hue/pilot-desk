@@ -28,13 +28,15 @@ for(const file of assets){
  fs.writeFileSync(path.join(root,manifest[original].slice(1)),content);
 }
 for(const file of walk(root).filter(p=>p.endsWith('.html')))fs.writeFileSync(file,rewrite(fs.readFileSync(file,'utf8')));
-// Cache the release versions of the existing offline dependency set. Keep old
-// names too for bookmarked offline pages and the migration compatibility check.
+// Keep both cache keys for compatibility. The worker can populate aliases
+// from one response because this build emits identical bytes under both names.
 const precache=path.join(root,'assets/offline-precache.js');
 const oldManifest=fs.readFileSync(precache,'utf8');
 const swSource=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const dependencies=[...new Set([...(oldManifest+swSource).matchAll(/\/assets\/[\w./-]+\.(?:mjs|js|css)/g)].map(m=>manifest[m[0]]).filter(Boolean))];
-fs.writeFileSync(precache,oldManifest+'\nself.PILOTDESK_OFFLINE_ASSETS=[...new Set([...self.PILOTDESK_OFFLINE_ASSETS,...'+JSON.stringify(dependencies)+'])];\n');
+const aliases=Object.fromEntries([...oldManifest.matchAll(/\/assets\/[\w./-]+\.(?:mjs|js|css)/g)]
+ .map(([url])=>[url,manifest[url]]).filter(([,versioned])=>versioned));
+fs.writeFileSync(precache,oldManifest+'\nself.PILOTDESK_OFFLINE_ASSETS=[...new Set([...self.PILOTDESK_OFFLINE_ASSETS,...'+JSON.stringify(dependencies)+'])];\nself.PILOTDESK_OFFLINE_ASSET_ALIASES='+JSON.stringify(aliases)+';\n');
 const sw=rewrite(swSource).replace(/const CACHE='([^']+)'/,`const CACHE='$1-${release}'`);
 fs.writeFileSync(path.join(root,'sw.js'),sw);
 fs.writeFileSync(path.join(root,'assets/release-manifest.json'),JSON.stringify({release,assets:manifest},null,2));

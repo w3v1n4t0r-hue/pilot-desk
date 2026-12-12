@@ -45,11 +45,32 @@ async function match(cache,req){
 
 async function precache(){
   const cache=await caches.open(CACHE);
-  await Promise.allSettled(CORE.map(async url=>{
+  const aliases=self.PILOTDESK_OFFLINE_ASSET_ALIASES||{};
+  const groups=new Map();
+  for(const url of CORE){
+    const versioned=Object.prototype.hasOwnProperty.call(aliases,url)?aliases[url]:null;
+    const fetchKey=typeof versioned==='string'&&CORE_PATHS.has(versioned)?versioned:url;
+    if(!groups.has(fetchKey)) groups.set(fetchKey,[]);
+    groups.get(fetchKey).push(url);
+  }
+  const load=async url=>{
     try{
-      const res=await fetch(url,{cache:'reload'});
-      if(cacheable(res)) await cache.put(url,res);
-    }catch{}
+      const response=await fetch(url,{cache:'reload'});
+      return cacheable(response)?response:null;
+    }catch{return null}
+  };
+  await Promise.allSettled([...groups].map(async ([fetchKey,cacheKeys])=>{
+    const response=await load(fetchKey);
+    if(response){
+      // Cache.put consumes the body; each compatible name needs its own copy.
+      await Promise.allSettled(cacheKeys.map((key,index)=>cache.put(key,index===cacheKeys.length-1?response:response.clone())));
+    }else{
+      // A failed release fetch must not prevent the previous-name fallback.
+      await Promise.allSettled(cacheKeys.filter(key=>key!==fetchKey).map(async key=>{
+        const fallback=await load(key);
+        if(fallback) await cache.put(key,fallback);
+      }));
+    }
   }));
 }
 

@@ -60,3 +60,52 @@ if(failures.length){
   process.exit(1);
 }
 console.log(`Offline cache checks passed: ${generatedRoutes.length} calculator routes are deterministically precached with shared dependencies and cache migration safeguards.`);
+
+const builtWorker=read('dist/sw.js');
+const assetMap=JSON.parse(read('dist/assets/release-manifest.json')).assets;
+async function simulateInstall({failPath, useAliases=true}={}){
+  const urls=[], stored=new Map();
+  let install;
+  const worker={
+    self:{addEventListener(name,handler){if(name==='install')install=handler;}},
+    caches:{open:async()=>({put:async(url,response)=>{
+      if(response.bodyUsed)throw new Error('Cache.put response body already consumed');
+      stored.set(url,await response.text());
+    }})},
+    importScripts(){
+      vm.runInContext(read(manifestPath),context,{filename:manifestPath});
+      if(!useAliases) delete worker.self.PILOTDESK_OFFLINE_ASSET_ALIASES;
+    },
+    fetch:async(url,options)=>{
+      urls.push(url);
+      if(options?.cache!=='reload')throw new Error('Precache must fetch a fresh release');
+      if(url===failPath)return new Response(null,{status:503});
+      const type=url.endsWith('/')?url+'index.html':url;
+      const file=path.join('dist',type.slice(1));
+      return fs.existsSync(file)?new Response(read(file)):new Response(null,{status:404});
+    }
+  };
+  const context=vm.createContext(worker);
+  vm.runInContext(builtWorker,context,{filename:'dist/sw.js'});
+  let installed;
+  install({waitUntil(result){installed=result;}});
+  await installed;
+  return {urls,stored};
+}
+
+const normal=await simulateInstall();
+const pairs=Object.entries(assetMap).filter(([old,versioned])=>normal.stored.has(old)&&normal.stored.has(versioned));
+const verify=(ok,msg)=>{if(!ok)throw new Error(msg);};
+verify(pairs.length>0,'expected cached legacy names and versioned counterparts');
+for(const [old,versioned] of pairs){
+  verify(!normal.urls.includes(old)&&normal.urls.includes(versioned),`redundant fetch or missing fingerprint: ${old}`);
+  verify(normal.stored.get(old)===normal.stored.get(versioned)&&normal.stored.get(old)===read(path.join('dist',old.slice(1))),`cached bytes differ for ${old}`);
+}
+for(const route of expectedRoutes)verify(normal.stored.has(route),`install did not cache calculator ${route}`);
+const [legacy,versioned]=pairs[0];
+const fallback=await simulateInstall({failPath:versioned});
+verify(fallback.urls.includes(legacy)&&fallback.stored.has(legacy)&&!fallback.stored.has(versioned),'failed fingerprint must retain the original asset request and response');
+const baseline=await simulateInstall({useAliases:false});
+verify(baseline.urls.length-normal.urls.length===pairs.length,'request reduction should match the number of compatible aliases');
+verify(baseline.stored.size===normal.stored.size&&[...baseline.stored].every(([key,value])=>normal.stored.get(key)===value),'cache contents must not change');
+console.log(`Verified ${baseline.urls.length} → ${normal.urls.length} install fetches, identical cache bytes, and failure fallback.`);

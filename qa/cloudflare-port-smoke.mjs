@@ -3,6 +3,8 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import worker from '../hosting/cloudflare/worker.mjs';
 
 const origin = process.env.PD_PREVIEW_ORIGIN;
+const staging = process.env.PD_CUTOVER_CANDIDATE !== '1';
+const dist = staging ? 'dist' : '.cloudflare-production';
 const fixtureOrigin = 'https://pilotdesk-fixture.invalid';
 const api = (path, options) => worker.fetch(new Request(fixtureOrigin + path, options), {});
 const cases = [
@@ -63,9 +65,9 @@ try {
 console.log('Worker adapter: API route, validation, airport fixture, PDF range, and HEAD checks passed.');
 
 const stale = ['/metar-decoder.html','/poh-chart-studio.html','/chart-studio.html','/hosting/cloudflare/worker.mjs'];
-const urls = (await readFile('dist/sitemap-auto.xml','utf8')).matchAll(/<loc>(.*?)<\/loc>/g);
+const urls = (await readFile(dist+'/sitemap-auto.xml','utf8')).matchAll(/<loc>(.*?)<\/loc>/g);
 const canonical = Array.from(urls, match => match[1]);
-const redirects = (await readFile('dist/_redirects','utf8')).split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split(' '));
+const redirects = (await readFile(dist+'/_redirects','utf8')).split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split(' '));
 const routeMap = new Map(redirects.map(([source,dest,status]) => [source,{dest,status}]));
 const seen = new Set();
 assert.equal(canonical.length,156);
@@ -75,13 +77,13 @@ for (const address of canonical) {
   const rule = routeMap.get(path);
   assert(!rule || rule.status === '200',address);
   const target = rule?.dest ?? path;
-  assert.match(await readFile('dist' + target,'utf8'),new RegExp('<link[^>]*rel=["\']canonical["\'][^>]*href=["\']'+address.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')+'["\']','i'),address);
+  assert.match(await readFile(dist + target,'utf8'),new RegExp('<link[^>]*rel=["\']canonical["\'][^>]*href=["\']'+address.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')+'["\']','i'),address);
 }
 for (const path of stale) {
-  await assert.rejects(stat('dist'+path), { code:'ENOENT' });
+  await assert.rejects(stat(dist+path), { code:'ENOENT' });
   assert(!routeMap.has(path));
 }
-const content = await readdir('dist', { recursive: true, withFileTypes: true });
+const content = await readdir(dist, { recursive: true, withFileTypes: true });
 assert(content.filter(entry => entry.isFile()).length < 20000);
 assert(!content.some(entry => entry.name === 'worker.mjs'));
 console.log('Build: 156 sitemap URLs resolve to matching canonicals; removed tools and Worker source are absent.');
@@ -98,7 +100,9 @@ if (origin) {
     const path = new URL(address).pathname;
     const result = await get(path);
     assert.equal(result.status,200,path);
-    assert.equal(result.headers.get('X-Robots-Tag'),'noindex',path);
+    assert.equal(result.headers.get('X-Robots-Tag'),staging?'noindex':null,path);
+    const csp=result.headers.get('Content-Security-Policy');
+    assert(csp?.includes(staging?"connect-src 'self';":"connect-src 'self' https:;"),path);
     assert((await result.text()).includes('href="'+address+'"'),path);
   }
   for (const [source,dest,status] of redirects.filter(rule => rule[2]!=='200')) {
@@ -108,6 +112,14 @@ if (origin) {
     assert.equal(target.pathname+target.hash,dest,source);
     await result.body?.cancel();
   }
+  const workerScript = await get('/sw.js');
+  assert.equal(workerScript.status,200);
+  assert.equal(workerScript.headers.get('Service-Worker-Allowed'),'/');
+  assert.match(workerScript.headers.get('Cache-Control'),/must-revalidate/);
+  await workerScript.body?.cancel();
+  const index = await get('/__pd-cifp/manifest.json');
+  assert.equal(index.headers.get('X-Robots-Tag'),'noindex');
+  await index.body?.cancel();
   for (const path of stale) {
     const result = await get(path);
     assert.equal(result.status,404,path);

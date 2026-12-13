@@ -51,3 +51,28 @@ and downloaded FAA archives are not checked in.
    analytics, verified DNS rollback, and a hostname-level smoke test. Keep
    `www.pilot-desk.com` and its existing canonical paths to preserve search links
    and browser-local data. Do not mix a URL redesign into this migration.
+
+## Prepare a cutover candidate (no public deployment)
+Run `node hosting/cloudflare/prepare.mjs --cutover-candidate` after a fresh
+Astro build and FAA index. This writes a separate, indexable artifact with
+the original production connection policy. It does not re-enable Vercel
+telemetry. Verify the artifact using Wrangler dry-run with
+`wrangler.pilotdesk-cutover.jsonc`, then use its local runtime with
+`PD_CUTOVER_CANDIDATE=1 PD_PREVIEW_ORIGIN=http://127.0.0.1:8994 node qa/cloudflare-port-smoke.mjs`.
+The cutover config disables workers.dev and has no DNS routes.
+
+Before binding the production hostname, record the current apex and www
+records, proxy states, redirects, TLS, and any existing Workers routes. Leave
+mail, verification and other DNS records untouched. Cloudflare Custom Domains
+cannot be created over an existing CNAME; do not remove that CNAME until the
+replacement is gated and an exact restore record is captured. Keep an accessible
+verified preview while validating the live hostname. A return to the old DNS
+record is a configuration rollback, not an uptime solution if Vercel is still
+disabled. Once the Cloudflare site is healthy, save that verified Worker
+version as the baseline for subsequent rollbacks.
+
+Keep Supabase Auth, profiles, saved data, Written Prep results, and billing
+functions in their current Supabase project; the frontend still uses the
+same production origin after cutover. Stripe stays in its existing account.
+Do not switch billing on as part of this migration. Compare the actual
+availability state and honor existing access checks.

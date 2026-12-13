@@ -1,7 +1,22 @@
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const staticDir = new URL('../../dist/', import.meta.url);
+const target = process.argv[2] || '--preview';
+if (!['--preview', '--cutover-candidate'].includes(target) || process.argv.length > 3) {
+  throw new Error('Use --preview or --cutover-candidate.');
+}
+const preview = target === '--preview';
+const buildDir = new URL('../../dist/', import.meta.url);
+const staticDir = preview ? buildDir : new URL('../../.cloudflare-production/', import.meta.url);
+if (!preview) {
+  // Separate output keeps noindex staging artifacts away from the production candidate.
+  const { default: fs } = await import('node:fs');
+  if (!fs.existsSync(new URL('__pd-cifp/manifest.json',buildDir))) {
+    throw new Error('Build the FAA navigation index before preparing a cutover candidate.');
+  }
+  await rm(staticDir, { recursive:true, force:true });
+  await cp(buildDir, staticDir, { recursive:true });
+}
 const config = JSON.parse(await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'));
 const walk = async (root, prefix = '') => (await Promise.all(
   (await readdir(root, { withFileTypes: true })).map(entry => entry.isDirectory()
@@ -44,25 +59,26 @@ const toBlock = (pattern, header) => pattern + '\n' + Object.entries(header).map
 const revalidate = 'public, max-age=0, must-revalidate';
 const headers = [
   toBlock('/*', {
-    'X-Robots-Tag': 'noindex',
+    ...(preview ? { 'X-Robots-Tag': 'noindex' } : {}),
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': key('X-Frame-Options'),
     'Referrer-Policy': key('Referrer-Policy'),
     'Permissions-Policy': key('Permissions-Policy'),
     'Strict-Transport-Security': key('Strict-Transport-Security'),
     'Cross-Origin-Opener-Policy': key('Cross-Origin-Opener-Policy'),
-    'Content-Security-Policy': key('Content-Security-Policy').replace("connect-src 'self' https:", "connect-src 'self'"),
+    'Content-Security-Policy': preview ? key('Content-Security-Policy').replace("connect-src 'self' https:", "connect-src 'self'") : key('Content-Security-Policy'),
   }),
+  toBlock('/__pd-cifp/*', { 'X-Robots-Tag': 'noindex' }),
   ...['/', '/*.html', '/calculators/*', '/sw.js', '/assets/weather-fixed.js'].map(path =>
     toBlock(path, { 'Cache-Control': revalidate, ...(path === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {}) })),
 ];
 if (headers.some(block => block.includes('undefined'))) throw new Error('Required security header missing.');
-await writeFile(new URL('_headers', staticDir), '# Preview only. Do not attach production DNS.\n' + headers.join('\n') + '\n');
+await writeFile(new URL('_headers', staticDir), (preview ? '# Preview only. Do not attach production DNS.\n' : '# Cutover candidate. DNS is not configured by the build.\n') + headers.join('\n') + '\n');
 
-// Keep the analytics API a no-op: no Vercel scripts, tracking, or proxy requests on the preview.
+// Keep Vercel telemetry disabled on Cloudflare. A separately approved analytics setup can replace this no-op.
 for (const [dir, key] of [['insights', 'va'], ['speed-insights', 'si']]) {
   const folder = new URL('_vercel/' + dir + '/', staticDir);
   await mkdir(folder, { recursive: true });
   await writeFile(new URL('script.js', folder), 'window.' + key + '=function(){};window.' + key + 'q=[];\n');
 }
-console.log('Prepared ' + redirects.length + ' static Cloudflare redirects and rewrites.');
+console.log('Prepared ' + redirects.length + ' static Cloudflare redirects and rewrites for ' + (preview ? 'preview' : 'cutover candidate') + '.');

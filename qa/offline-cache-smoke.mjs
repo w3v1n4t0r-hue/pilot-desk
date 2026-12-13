@@ -109,3 +109,68 @@ const baseline=await simulateInstall({useAliases:false});
 verify(baseline.urls.length-normal.urls.length===pairs.length,'request reduction should match the number of compatible aliases');
 verify(baseline.stored.size===normal.stored.size&&[...baseline.stored].every(([key,value])=>normal.stored.get(key)===value),'cache contents must not change');
 console.log(`Verified ${baseline.urls.length} → ${normal.urls.length} install fetches, identical cache bytes, and failure fallback.`);
+
+// Keep the provider outage distinct from revoked access, removed pages, and normal HTTP errors.
+async function outageRead({route='/',mode='navigate',status=402,code='DEPLOYMENT_DISABLED',pack=false,warm=true,preload=false}={}){
+  const origin='https://www.pilot-desk.test';
+  const saved=new Map(warm?[
+    ['/offline.html','offline landing'],
+    ['/tools.html','cached tools'],
+    ['/calculators/density-altitude/','cached calculator'],
+    ['/assets/styles.css','cached core asset'],
+    [assetMap['/assets/styles.css'],'cached core asset'],
+    ['/route-planner.html','should not use cached planner'],
+    ['/weather.html','should not use cached weather'],
+    ['/account.html','should not use cached account'],
+    ['/api/weather','should not use cached weather data']
+  ]:[]);
+  const cache={match:async key=>{
+    const p=typeof key==='string'?key:new URL(key.url).pathname;
+    return saved.has(p)?new Response(saved.get(p)):undefined;
+  }};
+  let handler, outcome, networkRequests=0;
+  const native=new Response('origin response',{status,headers:code?{'x-vercel-error':code}:{}});
+  const worker={
+    URL,Response,
+    self:{location:{origin},addEventListener(name,callback){if(name==='fetch')handler=callback;}},
+    caches:{open:async name=>name.startsWith('pd-flight-pack-')?{
+      match:async key=>key==='/__pilotdesk_pack_manifest__'?
+        Response.json({complete:true,expires:'2999-01-01T00:00:00Z'}):
+        new Response('explicit flight pack')
+    }:cache,keys:async()=>pack?['pd-flight-pack-fixture']:[]},
+    importScripts(){vm.runInContext(read(manifestPath),context,{filename:manifestPath});},
+    fetch:async()=>{networkRequests++;return native;}
+  };
+  const context=vm.createContext(worker);
+  vm.runInContext(builtWorker,context,{filename:'dist/sw.js'});
+  handler({request:{url:origin+route,method:'GET',mode},preloadResponse:preload?Promise.resolve(native):undefined,respondWith(result){outcome=result;},waitUntil(){}});
+  if(!outcome)return {body:'passed directly to network',status:null,networkRequests};
+  const response=await outcome;
+  return {body:await response.text(),status:response.status,networkRequests};
+}
+const outageCases=[
+  [{preload:true},'offline landing',200,0],
+  [{route:'/tools.html'},'cached tools',200,1],
+  [{route:'/calculators/density-altitude/?from=offline'},'cached calculator',200,1],
+  [{route:assetMap['/assets/styles.css'],mode:'no-cors'},'cached core asset',200,1],
+  [{route:'/assets/styles.css',mode:'no-cors'},'cached core asset',200,1],
+  [{route:'/',status:503,code:'DEPLOYMENT_PAUSED'},'offline landing',200,1],
+  [{route:'/',status:503,code:null},'origin response',503,1],
+  [{route:'/',status:402,code:null},'origin response',402,1],
+  [{route:'/',status:200,code:null},'origin response',200,1],
+  [{route:'/',warm:false},'origin response',402,1],
+  [{route:'/',pack:true},'explicit flight pack',200,1],
+  [{route:'/weather.html'},'origin response',402,1],
+  [{route:'/route-planner.html'},'origin response',402,1],
+  [{route:'/account.html'},'origin response',402,1],
+  [{route:'/api/weather',mode:'cors'},'passed directly to network',null,0],
+  [{route:'/api/procedure-pdf',mode:'cors'},'origin response',402,1],
+  [{route:'/metar-decoder.html'},'Not found',404,0],
+  [{route:'/poh-chart-studio.html'},'Not found',404,0]
+];
+for(const [input,body,status,networkRequests] of outageCases){
+  const actual=await outageRead(input);
+  verify(actual.body===body&&actual.status===status&&actual.networkRequests===networkRequests,
+    `Unexpected host outage response for ${JSON.stringify(input)}: ${JSON.stringify(actual)}`);
+}
+console.log(`Verified ${outageCases.length} host-outage cache, auth boundary, and network behavior cases.`);

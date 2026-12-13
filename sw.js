@@ -142,7 +142,25 @@ async function flightPackMatch(req){
   return null;
 }
 async function packFirst(req){try{const response=await fetch(req);if(response.ok)return response;return (await flightPackMatch(req))||response}catch{return (await flightPackMatch(req))||Response.error()}}
-async function networkWithPack(req,preloadPromise){try{const preload=preloadPromise?await preloadPromise.catch(()=>null):null;const r=preload||await fetch(req);if(r.ok)return r;return (await flightPackMatch(req))||r}catch{return (await flightPackMatch(req))||await networkFirst(req,preloadPromise)}}
+async function hostingOutageFallback(req,response){
+  const code=response.headers.get('x-vercel-error');
+  if(!((response.status===402&&code==='DEPLOYMENT_DISABLED')||(response.status===503&&code==='DEPLOYMENT_PAUSED')))return null;
+  const path=pathOf(req);
+  if(networkOnlyPath(path))return null;
+  if(req.mode==='navigate'){
+    if(path==='/'||path==='/index.html')return (await caches.open(CACHE)).match('/offline.html');
+    if(path!=='/offline.html'&&path!=='/tools.html'&&!GENERATED_CALCULATORS.includes(path))return null;
+  }else if(!CORE_PATHS.has(path))return null;
+  return match(await caches.open(CACHE),req);
+}
+async function networkWithPack(req,preloadPromise){
+  try{
+    const preload=preloadPromise?await preloadPromise.catch(()=>null):null;
+    const response=preload||await fetch(req);
+    if(response.ok)return response;
+    return (await flightPackMatch(req))||(await hostingOutageFallback(req,response).catch(()=>null))||response;
+  }catch{return (await flightPackMatch(req))||await networkFirst(req,preloadPromise)}
+}
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET') return;

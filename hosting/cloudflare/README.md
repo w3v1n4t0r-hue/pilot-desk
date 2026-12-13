@@ -76,3 +76,10 @@ functions in their current Supabase project; the frontend still uses the
 same production origin after cutover. Stripe stays in its existing account.
 Do not switch billing on as part of this migration. Compare the actual
 availability state and honor existing access checks.
+
+For local browser parity, also run `node qa/cloudflare-offline-cutover.mjs`
+with the Astro build served unchanged at `PD_BASELINE_ORIGIN` (default
+`127.0.0.1:4173`) and the candidate in Wrangler at `PD_WORKER_ORIGIN`
+(default `127.0.0.1:8994`). It switches the upstream under one browser
+origin, simulates a real origin disconnect, and uses only synthetic account
+and flight state. It does not exercise a hosted preview or live sign-in.

@@ -12,7 +12,8 @@ const procedure={station:'QA01',name:'Earlier route fixture',type:'APD',pdfUrl:'
 const existing={procedures:[procedure],id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234};
 const lesson='/training/cross-country-navlog.html';
 const planner='/route-planner.html?lesson=xc-navlog';
-const origin='https://pd.test';
+const origin=process.env.PD_PREVIEW_ORIGIN||'https://pd.test';
+const testHost=new URL(origin).host;
 const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BROWSER_PATH?{executablePath:process.env.PILOTDESK_BROWSER_PATH}:{})});
 try{
  for(const width of [390,1366]){
@@ -22,9 +23,10 @@ try{
    const u=new URL(route.request().url());
    if((u.pathname.startsWith('/_vercel/')||/vercel-insights/.test(u.hostname))&&/PRACTICE-NORTH|OLD-A/i.test(u.href+(route.request().postData()||'')))telemetryLeaks.push(u.pathname);
    if(u.hostname==='unpkg.com'&&u.pathname.includes('/leaflet@1.9.4/dist/'))return route.fulfill({path:fixture[u.pathname.endsWith('.js')?'js':'css']});
-   if(u.hostname!=='pd.test')return route.abort();
+   if(u.host!==testHost)return route.abort();
    if(/^\/api\/(weather|navdata|procedures|winds-aloft)$/.test(u.pathname))flightRequests.push(u.pathname+u.search);
    if(u.pathname.startsWith('/api/'))return route.fulfill({status:503,json:{error:'No live aviation data in this test'}});
+   if(process.env.PD_PREVIEW_ORIGIN)return route.continue();
    const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
    return route.fulfill({path:file,contentType:/\.(mjs|js)$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':undefined});

@@ -18,6 +18,7 @@ module.exports=async function handler(req,res){
     for(const h of FORWARD){const v=r.headers.get(h);if(v)res.setHeader(h,v)}
     res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition',`inline; filename="${file}"`);res.setHeader('Accept-Ranges',r.headers.get('accept-ranges')||'bytes');res.setHeader('Cache-Control','public, s-maxage=86400, stale-while-revalidate=604800');res.setHeader('X-Content-Type-Options','nosniff');res.statusCode=r.status===206?206:200;
     if(req.method==='HEAD'||!r.body)return res.end();
+    if(typeof res.sendWebStream==='function')return res.sendWebStream(r.body);
     if(typeof Readable.fromWeb==='function'){const stream=Readable.fromWeb(r.body);stream.on('error',()=>{if(!res.headersSent)res.statusCode=502;res.end()});stream.pipe(res);return}
     const buf=Buffer.from(await r.arrayBuffer());return res.end(buf)
   }catch(e){if(!res.headersSent){res.setHeader('Cache-Control','no-store');return res.status(502).send(e?.name==='AbortError'?'FAA procedure PDF request timed out.':'FAA procedure PDF request failed.')}res.end()}

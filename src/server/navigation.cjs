@@ -14,7 +14,8 @@ module.exports = async (req, res) => {
       .status(400)
       .json({ error: "Enter a valid navigation identifier." });
   try {
-    const data = await load(req.query.at || Date.now());
+    const loader = req.loadIndexedNavigation || load;
+    const data = await loader(req.query.at || Date.now(), product, ident);
     if (product === "airway") {
       const legs = data.airways.get(ident);
       if (!legs)

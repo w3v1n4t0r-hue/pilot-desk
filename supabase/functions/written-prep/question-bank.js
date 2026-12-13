@@ -9554,9 +9554,100 @@ const holdingEntryQuestions=[
   }
 ];
 
+// PilotDesk original ground-study items; pending instructor review.
+const inductionIcingPracticeQuestions=[
+  {
+    "area": "Induction systems and carburetor icing",
+    "source": "pilotdesk-curated",
+    "standardCode": "PA.I.G.K1c",
+    "standardDoc": "FAA-S-ACS-6C",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "ppl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual",
+    "instructorReview": "pending",
+    "releaseBatch": "draft-par-induction-icing-2026-12",
+    "id": "pd-par-induction-ice-constant-speed",
+    "prompt": "In a classroom simulation, a carbureted airplane with a constant-speed propeller holds altitude with its throttle and propeller controls unchanged. Carburetor ice starts restricting intake airflow while the propeller governor is still within its regulating range. Which instrument trend best fits?",
+    "options": [
+      "RPM falls; manifold pressure stays near its previous value.",
+      "Manifold pressure falls; RPM stays near the selected value.",
+      "Manifold pressure rises; RPM stays near the selected value."
+    ],
+    "correct": 1,
+    "explanation": "The intake restriction lowers manifold pressure. Within its regulating range, the propeller governor adjusts blade pitch to maintain selected RPM, even as engine power falls.",
+    "choiceExplanations": [
+      "A falling tachometer reading is the more typical early cue with a fixed-pitch propeller. Here the governor can still hold selected RPM.",
+      "The airflow restriction reduces manifold pressure, while the governor can adjust blade pitch to hold RPM.",
+      "An added restriction ahead of the manifold does not raise manifold pressure with throttle and altitude held fixed."
+    ],
+    "reference": "FAA AC 20-113, paragraph 5(b), throttle ice; FAA-S-ACS-6C PA.I.G.K1c",
+    "sourceUrl": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-113.pdf#page=2"
+  },
+  {
+    "area": "Induction systems and carburetor icing",
+    "source": "pilotdesk-curated",
+    "standardCode": "PA.I.G.K1c",
+    "standardDoc": "FAA-S-ACS-6C",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "ppl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual",
+    "instructorReview": "pending",
+    "releaseBatch": "draft-par-induction-icing-2026-12",
+    "id": "pd-par-induction-heat-no-ice",
+    "prompt": "In an ice-free training demonstration, a carbureted engine with a fixed-pitch propeller settles at a slightly lower RPM when carburetor heat is selected without moving the throttle or mixture controls. What accounts for that change?",
+    "options": [
+      "Warmer intake air increases the air mass entering the cylinders and makes the mixture leaner.",
+      "Carburetor heat increases induction restriction by moving the throttle plate toward idle.",
+      "Warmer intake air supplies less air mass, producing a richer mixture and less power."
+    ],
+    "correct": 2,
+    "explanation": "Heated induction air is less dense. The engine develops less power and the mixture tends richer, so a lower steady RPM can occur without ice.",
+    "choiceExplanations": [
+      "Heating the incoming air reduces its density. The mixture tends to become richer, not leaner.",
+      "Selecting carburetor heat changes the intake air source or temperature, not the throttle plate position.",
+      "Less dense air reduces the air mass available to the engine, which reduces power and tends to enrich the mixture."
+    ],
+    "reference": "FAA-H-8083-25C, chapter 7, Carburetor Heat; FAA-S-ACS-6C PA.I.G.K1c",
+    "sourceUrl": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/faa-h-8083-25c.pdf#page=170"
+  },
+  {
+    "area": "Induction systems and carburetor icing",
+    "source": "pilotdesk-curated",
+    "standardCode": "PA.I.G.K1c",
+    "standardDoc": "FAA-S-ACS-6C",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "ppl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual",
+    "instructorReview": "pending",
+    "releaseBatch": "draft-par-induction-icing-2026-12",
+    "id": "pd-par-induction-throttle-ice-without-cloud",
+    "prompt": "Two fictional profiles use the same float-carbureted trainer in humid air above freezing, outside cloud. One holds cruise power; the other spends several minutes with the throttle nearly closed. What about the low-power profile can favor ice at the throttle plate?",
+    "options": [
+      "The narrow passage around the plate causes a local pressure and temperature drop.",
+      "Reduced fuel flow raises evaporative cooling upstream of the throttle plate.",
+      "Lower manifold pressure causes ice to form first inside the fuel lines."
+    ],
+    "correct": 0,
+    "explanation": "Flow past a partly closed throttle can cool enough for water vapor to condense and freeze locally. Above-freezing ambient air and no visible cloud do not rule out throttle ice.",
+    "choiceExplanations": [
+      "The restriction can cool the air near the plate below freezing even when the outside air is warmer.",
+      "Less fuel flow does not by itself increase evaporative cooling. This question isolates the cooling around the partly closed plate.",
+      "This is induction icing at the throttle plate, not water freezing in the fuel system. Low manifold pressure does not identify ice in a fuel line."
+    ],
+    "reference": "FAA AC 20-113, paragraph 5(b), throttle ice; FAA-S-ACS-6C PA.I.G.K1c",
+    "sourceUrl": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-113.pdf#page=2"
+  }
+];
+
 export const banks={
  foi:[...expandedQuestions.foi,...curriculumQuestions.foi,...reviewedReleaseQuestions.foi],
- ppl:[...productionSamples('ppl'),...figureParallelQuestions.ppl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ppl,...expandedQuestions.ppl,...curriculumQuestions.ppl,...privatePathQuestions,...reviewedReleaseQuestions.ppl],
+ ppl:[...productionSamples('ppl'),...figureParallelQuestions.ppl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ppl,...expandedQuestions.ppl,...curriculumQuestions.ppl,...privatePathQuestions,...reviewedReleaseQuestions.ppl,...inductionIcingPracticeQuestions],
  ira:[...productionSamples('ira'),...figureParallelQuestions.ira.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ira,...expandedQuestions.ira,...curriculumQuestions.ira,...reviewedReleaseQuestions.ira,...holdingEntryQuestions],
  cpl:[...productionSamples('cpl'),...figureParallelQuestions.cpl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.cpl,...expandedQuestions.cpl,...curriculumQuestions.cpl,...reviewedReleaseQuestions.cpl],
  cfi:[...curatedCfi,...scenarioQuestions.cfi,...expandedQuestions.cfi,...curriculumQuestions.cfi,...reviewedReleaseQuestions.cfi],

@@ -45,7 +45,9 @@ async function readBody(request) {
   }
 }
 
-export default {
+const selfRoutes = new Map([['/api/navigation', 'GET'], ['/api/notams', 'GET'], ['/api/winds-aloft', 'POST']]);
+
+const runtime = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
@@ -84,6 +86,17 @@ export default {
         try { return await indexed.procedures(query.at || Date.now(), ident); }
         catch (error) { return reply(503, error.message || 'Current FAA navigation data unavailable.'); }
       }
+      const isRouteReview = handler === handlers['navigation-lookup'] && !isAlias &&
+        ['route-review-briefing', 'route-review-resolve'].includes(query.pdLookup);
+      const fetchPilotDesk = (target, init) => {
+        const endpoint = new URL(target);
+        if (endpoint.origin !== 'https://www.pilot-desk.com' ||
+            selfRoutes.get(endpoint.pathname) !== (init?.method || 'GET')) {
+          throw Error('Unsupported internal route-review request.');
+        }
+        // Use the current Worker and its assets, not production DNS (which may still point to Vercel).
+        return runtime.fetch(new Request(new URL(endpoint.pathname + endpoint.search, url.origin), init), env);
+      };
       const headers = new Headers({ 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' });
       let response;
       const res = {
@@ -111,6 +124,7 @@ export default {
         query,
         body,
         ...(indexed ? { loadIndexedNavigation: indexed.load } : {}),
+        ...(isRouteReview ? { fetchPilotDesk } : {}),
       }, res);
       return response ?? reply(502, 'This service did not return a response.');
     } catch {
@@ -118,3 +132,5 @@ export default {
     }
   },
 };
+
+export default runtime;

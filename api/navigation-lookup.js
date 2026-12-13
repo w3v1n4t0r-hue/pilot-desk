@@ -19,7 +19,8 @@ module.exports = async function handler(req, res) {
       const service = await import('../src/server/route-review-service.mjs');
       const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
       const request = new Request('https://www.pilot-desk.com/api/navigation-lookup', { method: 'POST', body });
-      const response = await (route === 'route-review-briefing' ? service.handleBriefing(request) : service.handleResolve(request));
+      const run = route === 'route-review-briefing' ? service.handleBriefing : service.handleResolve;
+      const response = await run(request, { fetchPilotDesk: req.fetchPilotDesk });
       return res.status(response.status).json(await response.json());
     } catch {
       return res.status(502).json({ error: 'Route review could not be retrieved. Your route is preserved; try again.' });

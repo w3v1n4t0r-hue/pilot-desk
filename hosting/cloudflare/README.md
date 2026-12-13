@@ -12,6 +12,7 @@ npm run build
 node hosting/cloudflare/fetch-cifp-index.mjs
 node hosting/cloudflare/prepare.mjs
 node qa/cloudflare-port-smoke.mjs
+env -u FAA_NOTAM_CLIENT_ID -u FAA_NOTAM_CLIENT_SECRET node qa/cloudflare-route-review.mjs
 npx wrangler@4.173.1 deploy --dry-run --config wrangler.pilotdesk-preview.jsonc
 npx wrangler@4.173.1 dev --local --ip 127.0.0.1 --port 8998 --config wrangler.pilotdesk-preview.jsonc
 # In another terminal:
@@ -20,7 +21,10 @@ PD_PREVIEW_ORIGIN=http://127.0.0.1:8998 node qa/cloudflare-port-smoke.mjs
 
 Static requests do not normally invoke a Worker. Explicit static rewrites retain
 the .html and directory URLs and the legacy redirect targets. The Worker dispatches
-existing API handlers without making any request back to Vercel. No FAA NOTAM
+existing API handlers without making any request back to Vercel. Route review
+uses the same Worker for fix resolution, winds and NOTAMs, so it does not depend
+on the public hostname switching first. Route-review fix lookups use the
+current indexed FAA edition without a separate 24-hour cache. No FAA NOTAM
 credentials are required or supplied for the preview; it should report that
 authenticated NOTAM access is unconfigured. The preview does not collect traffic
 analytics or send anything to Vercel Analytics or Speed Insights.

@@ -68,7 +68,7 @@ const headers = [
     'Cross-Origin-Opener-Policy': key('Cross-Origin-Opener-Policy'),
     'Content-Security-Policy': preview ? key('Content-Security-Policy').replace("connect-src 'self' https:", "connect-src 'self'") : key('Content-Security-Policy'),
   }),
-  toBlock('/__pd-cifp/*', { 'X-Robots-Tag': 'noindex' }),
+  ...(!preview ? [toBlock('/__pd-cifp/*', { 'X-Robots-Tag': 'noindex' })] : []),
   ...['/', '/*.html', '/calculators/*', '/sw.js', '/assets/weather-fixed.js'].map(path =>
     toBlock(path, { 'Cache-Control': revalidate, ...(path === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {}) })),
 ];

@@ -83,3 +83,24 @@ with the Astro build served unchanged at `PD_BASELINE_ORIGIN` (default
 (default `127.0.0.1:8994`). It switches the upstream under one browser
 origin, simulates a real origin disconnect, and uses only synthetic account
 and flight state. It does not exercise a hosted preview or live sign-in.
+
+## Search and crawler checks for cutover
+Keep the canonical hostname and paths unchanged. Run the same read-only
+check on the preview, the local cutover artifact and, after an authorized
+cutover, the live site:
+
+```sh
+python scripts/search-engine-health.py --origin http://127.0.0.1:8998 --preview --all-pages
+python scripts/search-engine-health.py --origin http://127.0.0.1:8994 --all-pages
+python scripts/search-engine-health.py --all-pages
+```
+
+For the hosted preview substitute its `pilotdesk-migration-preview.*.workers.dev`
+HTTPS origin and keep `--preview`. The checker requests the sitemap index, every
+listed or advertised child sitemap, the IndexNow verification file (read only),
+and the published pages. It requires exact production canonicals on both hosts,
+an unconditional noindex header on preview, no indexing block on live pages,
+and real 404s for the retired tools. Crawler user agents test response behavior
+only; they do not prove that actual Googlebot or Bingbot can reach the host.
+After an authorized cutover, confirm crawler access with Search Console and
+Bing Webmaster Tools. This script does not submit URLs or update either service.

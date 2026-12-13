@@ -32,10 +32,10 @@ ok(Boolean(standards),'FAA training standards matrix must load for Written Prep 
 
 
 ok(bankManifest.legacyGeneratedFamiliesExcluded===true,'Legacy generated question families must remain excluded from the live bank');
-ok(bankManifest.acsQuestionCount===370,`Expected 370 ACS-linked live questions; got ${bankManifest.acsQuestionCount}`);
+ok(bankManifest.acsQuestionCount===373,`Expected 373 ACS-linked live questions; got ${bankManifest.acsQuestionCount}`);
 ok(bankManifest.supplementalPtsQuestionCount===68,`Expected 68 CFII PTS questions; got ${bankManifest.supplementalPtsQuestionCount}`);
-ok(bankManifest.totalQuestionCount===507,`Expected 507 total live questions; got ${bankManifest.totalQuestionCount}`);
-const minimumByTrack={ppl:93,ira:71,cpl:67,cfi:70,cfii:68,atp:69,foi:69};
+ok(bankManifest.totalQuestionCount===510,`Expected 510 total live questions; got ${bankManifest.totalQuestionCount}`);
+const minimumByTrack={ppl:93,ira:71,cpl:70,cfi:70,cfii:68,atp:69,foi:69};
 for(const [track,min] of Object.entries(minimumByTrack))ok(banks[track]?.length>=min,`${track.toUpperCase()} curated bank fell below ${min} questions`);
 
 for(const [track,items] of Object.entries(banks)){
@@ -83,6 +83,11 @@ for(const id of historicalIds)ok(ids.has(id),`Preserve existing question ${id} s
 const holdingBatch=banks.ira.filter(q=>q.id.startsWith('PD-IRA-HOLD-'));
 ok(holdingBatch.length===3&&holdingBatch.every(q=>q.standardCode==='IR.III.B.K1'&&q.source==='pilotdesk-curated'),'Holding release must contain three original IR.III.B.K1 items');
 ok(JSON.stringify(holdingBatch.map(q=>q.options[q.correct]))===JSON.stringify(['300° magnetic','360° magnetic, east of the inbound course.','14 NM']),'Holding answer keys must match the reviewed geometry and DME result');
+
+const declaredDistanceBatch=banks.cpl.filter(q=>q.id.startsWith('PD-CPL-DECLARED-'));
+ok(declaredDistanceBatch.length===3&&declaredDistanceBatch.every(q=>q.standardCode==='CA.I.F.K1'&&q.source==='pilotdesk-curated'),'Declared distances must contain three original CA.I.F.K1 items');
+ok(declaredDistanceBatch.map(q=>q.correct).join(',')==='1,2,0','Preserve declared-distance answer positions after editing');
+ok(declaredDistanceBatch.every(q=>q.explanation===q.choiceExplanations[q.correct]),'Declared-distance feedback must match the keyed answer');
 
 const exactFaa=all.filter(q=>q.source==='faa-sample-exact');
 ok(exactFaa.length>=20,`Expected at least 20 exact FAA sample items; got ${exactFaa.length}`);

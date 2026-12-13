@@ -9554,11 +9554,96 @@ const holdingEntryQuestions=[
   }
 ];
 
+// Original PilotDesk practice; fictional distances for ground study, not FAA test items.
+const cplDeclaredDistanceQuestions = [
+  {
+    "id": "PD-CPL-DECLARED-01",
+    "area": "Takeoff declared distances",
+    "prompt": "In a fictional dispatch exercise, the Chart Supplement lists TORA 4,700 ft, TODA 5,300 ft and ASDA 4,900 ft. The applicable performance calculation requires a 4,550 ft takeoff run, 5,100 ft takeoff distance and 5,050 ft accelerate-stop distance. Which comparison rules out this runway on distance alone?",
+    "options": [
+      "The takeoff run exceeds the available ground run by 150 ft.",
+      "The accelerate-stop distance exceeds the available accelerate-stop distance by 150 ft.",
+      "The takeoff distance exceeds the available takeoff distance by 200 ft."
+    ],
+    "correct": 1,
+    "choiceExplanations": [
+      "The takeoff run is 150 ft under TORA: 4,700 − 4,550.",
+      "Compare accelerate-stop required with ASDA: 5,050 − 4,900 = 150 ft short. Extra distance in TODA cannot be credited toward stopping.",
+      "The takeoff distance is 200 ft under TODA: 5,300 − 5,100."
+    ],
+    "explanation": "Compare accelerate-stop required with ASDA: 5,050 − 4,900 = 150 ft short. Extra distance in TODA cannot be credited toward stopping.",
+    "reference": "FAA AIM 4-3-6, Use of Runways/Declared Distances.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/Air_traffic/publications/atpubs/aim_html/chap4_section_3.html",
+    "standardCode": "CA.I.F.K1",
+    "standardDoc": "FAA-S-ACS-7B",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "cpl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual"
+  },
+  {
+    "id": "PD-CPL-DECLARED-02",
+    "area": "Landing distance available",
+    "prompt": "In a fictional planning exercise, a runway is 6,000 ft long and the landing threshold for the intended direction is displaced 500 ft. The Chart Supplement lists an LDA of 5,200 ft for that runway end. The applicable landing distance requirement is 5,350 ft. How does the requirement compare with the distance available?",
+    "options": [
+      "There is a surplus of 650 ft.",
+      "There is a surplus of 150 ft.",
+      "There is a shortfall of 150 ft."
+    ],
+    "correct": 2,
+    "choiceExplanations": [
+      "This uses the full physical length. Use the published LDA for the intended runway end.",
+      "Subtracting the threshold displacement alone gives 5,500 ft, but it does not override the published LDA.",
+      "Use the published 5,200 ft LDA. The required 5,350 ft exceeds it by 150 ft. Design constraints can make LDA shorter than the pavement remaining beyond a displaced threshold."
+    ],
+    "explanation": "Use the published 5,200 ft LDA. The required 5,350 ft exceeds it by 150 ft. Design constraints can make LDA shorter than the pavement remaining beyond a displaced threshold.",
+    "reference": "FAA AIM 4-3-6, Use of Runways/Declared Distances.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/Air_traffic/publications/atpubs/aim_html/chap4_section_3.html",
+    "standardCode": "CA.I.F.K1",
+    "standardDoc": "FAA-S-ACS-7B",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "cpl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual"
+  },
+  {
+    "id": "PD-CPL-DECLARED-03",
+    "area": "Clearway applicability",
+    "prompt": "In a fictional chart revision, an airport adds a clearway beyond the departure end, with no stopway added. The new Chart Supplement increases TODA from 5,100 ft to 5,600 ft. TORA, ASDA and LDA are unchanged. When can that revision change a performance comparison?",
+    "options": [
+      "When comparing takeoff distance required with TODA, if the applicable rules and approved performance data allow clearway credit.",
+      "When comparing takeoff ground run required with TORA, if the clearway surface is paved.",
+      "When comparing accelerate-stop distance required with ASDA, if the revised TODA exceeds the stopping requirement."
+    ],
+    "correct": 0,
+    "choiceExplanations": [
+      "The revision changes only the published TODA. Clearway credit depends on the aircraft certification, operating rules and available performance data.",
+      "TORA is unchanged. A clearway is not added to the ground-run distance available.",
+      "ASDA is unchanged. A clearway does not add accelerate-stop distance."
+    ],
+    "explanation": "The revision changes only the published TODA. Clearway credit depends on the aircraft certification, operating rules and available performance data.",
+    "reference": "FAA AIM 4-3-6, Use of Runways/Declared Distances.",
+    "source": "pilotdesk-curated",
+    "sourceUrl": "https://www.faa.gov/Air_traffic/publications/atpubs/aim_html/chap4_section_3.html",
+    "standardCode": "CA.I.F.K1",
+    "standardDoc": "FAA-S-ACS-7B",
+    "standardType": "ACS",
+    "difficulty": "applied",
+    "experienceLevel": "cpl",
+    "reviewedAt": "2026-12-13",
+    "authoring": "curated-manual"
+  }
+];
+
 export const banks={
  foi:[...expandedQuestions.foi,...curriculumQuestions.foi,...reviewedReleaseQuestions.foi],
  ppl:[...productionSamples('ppl'),...figureParallelQuestions.ppl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ppl,...expandedQuestions.ppl,...curriculumQuestions.ppl,...privatePathQuestions,...reviewedReleaseQuestions.ppl],
  ira:[...productionSamples('ira'),...figureParallelQuestions.ira.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.ira,...expandedQuestions.ira,...curriculumQuestions.ira,...reviewedReleaseQuestions.ira,...holdingEntryQuestions],
- cpl:[...productionSamples('cpl'),...figureParallelQuestions.cpl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.cpl,...expandedQuestions.cpl,...curriculumQuestions.cpl,...reviewedReleaseQuestions.cpl],
+ cpl:[...productionSamples('cpl'),...figureParallelQuestions.cpl.filter(q=>q.difficulty!=='foundation'),...scenarioQuestions.cpl,...expandedQuestions.cpl,...curriculumQuestions.cpl,...reviewedReleaseQuestions.cpl,...cplDeclaredDistanceQuestions],
  cfi:[...curatedCfi,...scenarioQuestions.cfi,...expandedQuestions.cfi,...curriculumQuestions.cfi,...reviewedReleaseQuestions.cfi],
  cfii:[...curatedCfii,...scenarioQuestions.cfii,...expandedQuestions.cfii,...curriculumQuestions.cfii,...reviewedReleaseQuestions.cfii],
  atp:[...exactAtpSamples,...scenarioQuestions.atp,...expandedQuestions.atp,...curriculumQuestions.atp,...reviewedReleaseQuestions.atp]

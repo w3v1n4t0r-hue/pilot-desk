@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 import sys
 import urllib.error
 import urllib.request
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
@@ -17,6 +17,11 @@ NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 AGENTS = ("Mozilla/5.0", "Googlebot", "bingbot", "DuckDuckBot")
 RETIRED = {"/metar-decoder.html", "/poh-chart-studio.html", "/chart-studio.html"}
 SAMPLES = ("/", "/route-planner.html", "/guides/avgas-weight-per-gallon.html")
+LEGACY_REDIRECTS = {
+    "/guides/fuel-weight.html": "/guides/avgas-weight-per-gallon.html#fuel-types",
+    "/guides/vfr-navlog.html": "/guides/navigation-reference.html#vfr-navlog",
+    "/calculators/turn-radius/": "/calculators/rate-of-turn/",
+}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -52,7 +57,7 @@ def audit(origin, preview, all_pages):
     errors = []
     opener = urllib.request.build_opener(NoRedirect)
 
-    def fetch(path, ua="PilotDesk-Search-Health/1.0", expected=200):
+    def fetch(path, ua="PilotDesk-Search-Health/1.0", expected=200, destination=None):
         try:
             req = urllib.request.Request(origin + path, headers={"User-Agent": ua})
             try:
@@ -63,6 +68,11 @@ def audit(origin, preview, all_pages):
                 if response.status != expected:
                     errors.append(f"{path} ({ua}): HTTP {response.status}, expected {expected}")
                     return None
+                if destination is not None:
+                    locations = response.headers.get_all("Location", [])
+                    # Compare only. Never follow a redirect from the audited host.
+                    if len(locations) != 1 or urljoin(origin + path, locations[0]) != origin + destination:
+                        errors.append(f"{path} ({ua}): incorrect redirect Location: {locations!r}")
                 if expected == 200:
                     tags = response.headers.get_all("X-Robots-Tag", [])
                     directives = ",".join(tags).lower().replace(":", " ").replace(",", " ").split()
@@ -90,7 +100,7 @@ def audit(origin, preview, all_pages):
             for error in errors:
                 print("- " + error, file=sys.stderr)
             return 1
-        print("OK: crawler-like requests, robots, sitemap coverage, canonicals, retired routes and IndexNow key.")
+        print("OK: crawler-like requests, robots, sitemap coverage, canonicals, legacy redirects, retired routes and IndexNow key.")
         return 0
 
     # A host-wide outage makes the page crawl meaningless; avoid fanning out.
@@ -161,7 +171,14 @@ def audit(origin, preview, all_pages):
                     errors.append(f"robots.txt blocks {agent} on {path}")
                     break
 
-    pages = (listed if all_pages else set(SAMPLES)) - {"/"} - RETIRED
+    for path, destination in LEGACY_REDIRECTS.items():
+        if path in listed:
+            errors.append(f"{path}: legacy redirect is listed in a sitemap")
+        fetch(path, expected=308, destination=destination)
+
+    destinations = {urlsplit(path).path for path in LEGACY_REDIRECTS.values()}
+    pages = (listed if all_pages else set(SAMPLES)) | destinations
+    pages -= {"/"} | RETIRED | LEGACY_REDIRECTS.keys()
     for path in sorted(pages):
         verify_page(path)
     print(f"Search-engine health: {len(listed)} canonical URLs in {len(children)} child sitemaps; {len(pages) + 1} HTML pages requested.")

@@ -35,14 +35,36 @@ jobs:
             "https://www.pilot-desk.com/sitemap-index.xml"
             "https://www.pilot-desk.com/c731d63e44f2d52fcd122041601cfb22.txt"
           )
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          body="$scratch/body"
+          headers="$scratch/headers"
           failed=0
           for url in "${urls[@]}"; do
-            code=$(curl -L -sS -o /tmp/pd-watch-body -w '%{http_code}'               --connect-timeout 10 --max-time 30               --retry 3 --retry-delay 3 --retry-all-errors "$url" || echo "000")
+            : > "$body"
+            : > "$headers"
+            if result=$(curl -L -sS --proto-redir '=https' --dump-header "$headers" \
+              -o "$body" -w '%{http_code} %{url_effective}' \
+              --connect-timeout 10 --max-time 30 \
+              --retry 3 --retry-delay 3 --retry-all-errors "$url"); then
+              read -r code effective <<< "$result"
+            else
+              code=000
+              effective=''
+            fi
             echo "$code $url"
-            if [ "$code" != "200" ] || [ ! -s /tmp/pd-watch-body ]; then
+            # A confirmed deployment hold already fails this run. Recheck
+            # the homepage next hour; resume the full list once it recovers.
+            if [ "$url" = "${urls[0]}" ] && [ "$effective" = "$url" ] && [ "$code" = "402" ] \
+              && grep -Eiq '^x-vercel-error:[[:blank:]]*DEPLOYMENT_DISABLED[[:space:]]*$' "$headers" \
+              && grep -Eq '^DEPLOYMENT_DISABLED[[:space:]]*$' "$body"; then
+              echo "Vercel disabled the production deployment. Remaining URL checks skipped for this run."
+              exit 1
+            fi
+            if [ "$code" != "200" ] || [ ! -s "$body" ]; then
               failed=1
             fi
-            if [[ "$url" == */ads.txt ]] && ! grep -Fxq "google.com, pub-2325772529624834, DIRECT, f08c47fec0942fa0" /tmp/pd-watch-body; then
+            if [[ "$url" == */ads.txt ]] && ! grep -Fxq "google.com, pub-2325772529624834, DIRECT, f08c47fec0942fa0" "$body"; then
               echo "ads.txt publisher record missing at $url"
               failed=1
             fi

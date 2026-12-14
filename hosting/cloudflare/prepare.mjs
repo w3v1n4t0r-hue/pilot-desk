@@ -1,5 +1,6 @@
 import { readdir, readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { checkCifpManifest } from './cifp-index.mjs';
 
 const target = process.argv[2] || '--preview';
 if (!['--preview', '--cutover-candidate'].includes(target) || process.argv.length > 3) {
@@ -8,12 +9,18 @@ if (!['--preview', '--cutover-candidate'].includes(target) || process.argv.lengt
 const preview = target === '--preview';
 const buildDir = new URL('../../dist/', import.meta.url);
 const staticDir = preview ? buildDir : new URL('../../.cloudflare-production/', import.meta.url);
+// Reject a missing or stale navigation index for either target before modifying output.
+const manifestFile = new URL('__pd-cifp/manifest.json', buildDir);
+let editions;
+try {
+  editions = JSON.parse(await readFile(manifestFile, 'utf8'));
+} catch (cause) {
+  throw new Error('Build a readable FAA navigation index before preparing Cloudflare output.', { cause });
+}
+const active = checkCifpManifest(editions);
+
 if (!preview) {
   // Separate output keeps noindex staging artifacts away from the production candidate.
-  const { default: fs } = await import('node:fs');
-  if (!fs.existsSync(new URL('__pd-cifp/manifest.json',buildDir))) {
-    throw new Error('Build the FAA navigation index before preparing a cutover candidate.');
-  }
   await rm(staticDir, { recursive:true, force:true });
   await cp(buildDir, staticDir, { recursive:true });
 }
@@ -81,4 +88,5 @@ for (const [dir, key] of [['insights', 'va'], ['speed-insights', 'si']]) {
   await mkdir(folder, { recursive: true });
   await writeFile(new URL('script.js', folder), 'window.' + key + '=function(){};window.' + key + 'q=[];\n');
 }
+console.log('Current FAA navigation edition: ' + active.date + ', valid through ' + active.validUntil + ' (exclusive).');
 console.log('Prepared ' + redirects.length + ' static Cloudflare redirects and rewrites for ' + (preview ? 'preview' : 'cutover candidate') + '.');

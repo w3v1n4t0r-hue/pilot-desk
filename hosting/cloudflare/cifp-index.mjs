@@ -17,6 +17,25 @@ export function sourceFromUrl(url, cycle) {
     downloadPage:'https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/cifp/download/',
   };
 }
+export function checkCifpManifest(editions, now = Date.now()) {
+  if (!Array.isArray(editions) || editions.length < 1 || editions.length > 2) {
+    throw new Error('Expected one or two FAA navigation editions.');
+  }
+  const ordered = editions.map(edition => {
+    if (!edition || typeof edition !== 'object') throw new Error('Invalid FAA navigation edition.');
+    const expected = sourceFromUrl(edition.url, edition.cycle);
+    if (['date', 'validFrom', 'validUntil'].some(key => edition[key] !== expected[key])) {
+      throw new Error('Invalid FAA navigation edition dates.');
+    }
+    return expected;
+  }).sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  if (ordered.length === 2 && ordered[0].validUntil !== ordered[1].validFrom) {
+    throw new Error('FAA navigation edition dates overlap or have a gap.');
+  }
+  const active = ordered.find(e => Date.parse(e.validFrom) <= now && now < Date.parse(e.validUntil));
+  if (!active) throw new Error('No FAA navigation edition covers today. Rebuild the FAA navigation index.');
+  return active;
+}
 const indexPath = '/__pd-cifp/';
 export function navigationIndex(request, assets) {
   const file = (path) => assets.fetch(new URL(indexPath + path, request.url));

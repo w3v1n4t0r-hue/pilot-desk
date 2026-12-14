@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { sourceFromUrl, checkCifpManifest } from '../hosting/cloudflare/cifp-index.mjs';
+
+const source = (date, cycle) => sourceFromUrl('https://aeronav.faa.gov/Upload_313-d/cifp/CIFP_' + date + '.zip', cycle);
+const current = source('261126', '2612');
+const next = source('261224', '2613');
+const start = Date.parse(current.validFrom);
+const rollover = Date.parse(current.validUntil);
+assert.equal(checkCifpManifest([current], start).date, current.date);
+assert.equal(checkCifpManifest([next, current], rollover - 1).date, current.date);
+assert.equal(checkCifpManifest([current, next], rollover).date, next.date);
+assert.throws(() => checkCifpManifest([current], rollover), /No FAA navigation edition/);
+assert.throws(() => checkCifpManifest([current], start - 1), /No FAA navigation edition/);
+assert.throws(() => checkCifpManifest([current, next], Date.parse(next.validUntil)), /No FAA navigation edition/);
+assert.throws(() => checkCifpManifest([current, current], start), /overlap or have a gap/);
+assert.throws(() => checkCifpManifest([current, source('270121', '2701')], start), /overlap or have a gap/);
+assert.throws(() => checkCifpManifest([{ ...current, validUntil: next.validUntil }], start), /Invalid FAA navigation edition dates/);
+assert.throws(() => checkCifpManifest([{ ...current, url: 'https://example.invalid/CIFP_261126.zip' }], start), /Unexpected FAA edition reference/);
+assert.throws(() => checkCifpManifest([], start), /Expected one or two/);
+console.log('Cloudflare FAA manifest preflight: 11 fixtures passed.');

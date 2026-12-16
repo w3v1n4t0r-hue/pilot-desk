@@ -12,5 +12,15 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "workers_dev": true
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "pilot-desk.com/*",
+      "zone_name": "pilot-desk.com"
+    },
+    {
+      "pattern": "www.pilot-desk.com/*",
+      "zone_name": "pilot-desk.com"
+    }
+  ]
 }

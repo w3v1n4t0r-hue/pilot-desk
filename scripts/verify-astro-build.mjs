@@ -39,7 +39,7 @@ for (const marker of ['data-pd-astro-native="1"', 'data-hero-prototype', 'Open r
 for (const marker of ['data-pd-astro-native="1"', 'pdToolDirectorySearch', 'pdToolDirectory']) {
   if (!tools.includes(marker)) failures.push(`Astro tools page missing ${marker}`);
 }
-if (fs.existsSync(path.join(dist, 'api'))) failures.push('api/ must remain a Vercel function source, not a public build artifact');
+if (fs.existsSync(path.join(dist, 'api'))) failures.push('api/ must remain server-side source, not a public build artifact');
 
 // The inaccurate standalone decoder is retired, including its dedicated script.
 for (const rel of ['metar-decoder.html','assets/metar-decoder.js']) {

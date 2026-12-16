@@ -1,5 +1,5 @@
 import { PassThrough, Readable } from 'node:stream';
-import routes from './vercel.json';
+import routes from './cloudflare-routes.json';
 import handler0 from './api/aviation-layers.js';
 import handler1 from './api/chart-tile.js';
 import handler2 from './api/client-error.js';

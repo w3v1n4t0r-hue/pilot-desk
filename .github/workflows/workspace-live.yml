@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - 'api/navigation-lookup.js'
-      - 'vercel.json'
+      - 'cloudflare-routes.json'
+      - 'cloudflare-worker.mjs'
+      - 'wrangler.jsonc'
       - 'src/server/airport-search.cjs'
       - 'src/server/nearby-airports.cjs'
       - 'api/weather.js'

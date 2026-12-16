@@ -22,5 +22,11 @@
       "pattern": "www.pilot-desk.com/*",
       "zone_name": "pilot-desk.com"
     }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "PILOTDESK_ANALYTICS",
+      "dataset": "pilotdesk_events"
+    }
   ]
 }

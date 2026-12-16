@@ -76,10 +76,34 @@ async function fetchAsset(assets, request, url) {
   return fallback.status === 404 ? response : fallback;
 }
 
+async function track(request, dataset) {
+  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  if (request.headers.get('Origin') !== new URL(request.url).origin) return new Response(null, { status: 403 });
+  const size = Number(request.headers.get('Content-Length'));
+  if (!Number.isInteger(size) || size < 1 || size > 4096) return new Response(null, { status: 400 });
+  let event;
+  try { event = await request.json(); }
+  catch { return new Response(null, { status: 400 }); }
+  if (!event || typeof event.name !== 'string' || !/^[A-Za-z ]{1,64}$/.test(event.name)) {
+    return new Response(null, { status: 400 });
+  }
+  const dimensions = ['type', 'tool', 'source', 'pageType', 'freshness', 'plan', 'device', 'guide'];
+  dataset?.writeDataPoint({
+    indexes: [event.name],
+    blobs: [event.name, ...dimensions.map(key => {
+      const value = event.data?.[key];
+      return typeof value === 'string' && /^[a-z0-9-]{1,64}$/i.test(value) ? value : '';
+    })],
+    doubles: [1]
+  });
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const pathname = url.pathname;
+    if (pathname === '/api/analytics') return track(request, env.PILOTDESK_ANALYTICS);
     const redirect = redirects.get(pathname);
     if (redirect) {
       const target = new URL(redirect, url);

@@ -8,7 +8,9 @@ on:
       - 'assets/weather-fixed.js'
       - 'weather.html'
       - 'sw.js'
-      - 'vercel.json'
+      - 'cloudflare-routes.json'
+      - 'cloudflare-worker.mjs'
+      - 'wrangler.jsonc'
       - '.github/workflows/weather-live.yml'
   workflow_dispatch:
 

@@ -68,11 +68,9 @@ jobs:
           path: .indexnow-submitted
           key: indexnow-${{ steps.signature.outputs.value }}
 
-      - name: Wait for Vercel production success
+      - name: Wait for the Cloudflare production revision
         id: deploy
         if: steps.submitted.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -96,29 +94,14 @@ jobs:
           fi
 
           for i in $(seq 1 20); do
-            state=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" | python -c "import json,sys; d=json.load(sys.stdin); s=[x.get('state') for x in d.get('statuses',[]) if x.get('context')=='Vercel']; print(s[0] if s else 'pending')" || echo pending)
-            echo "Vercel production status: $state"
-            if [ "$state" = "success" ]; then
+            revision=$(curl -fsSL --max-time 15 -H "Cache-Control: no-cache" "https://www.pilot-desk.com/deploy-commit.txt?revision=$GITHUB_SHA" || true)
+            if [ "$revision" = "$GITHUB_SHA" ] && probe_live; then
               echo "ready=true" >> "$GITHUB_OUTPUT"
-              echo "payload_mode=local" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
-              changed=$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA")
-              if echo "$changed" | grep -Evq '^(\.github/workflows/indexnow-submit\.yml|scripts/submit-indexnow\.py|robots\.txt)$'; then
-                echo "Vercel did not publish content changes; skipping unpublished URLs."
-                exit 0
-              fi
-              if probe_live; then
-                echo "SEO-infrastructure-only change; submitting the currently deployed site."
-                echo "ready=true" >> "$GITHUB_OUTPUT"
-                echo "payload_mode=live" >> "$GITHUB_OUTPUT"
-              fi
               exit 0
             fi
             sleep 15
           done
-          echo "Vercel production status is still pending; skipping IndexNow for this run."
+          echo "The expected Cloudflare revision is not live; skipping IndexNow for this run."
 
       - name: Skip unchanged content
         if: steps.submitted.outputs.cache-hit == 'true' && github.event_name != 'workflow_dispatch'

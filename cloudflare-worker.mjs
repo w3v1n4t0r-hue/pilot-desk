@@ -66,6 +66,16 @@ async function invoke(handler, request, url) {
   return new Response(bodyless ? null : Readable.toWeb(res), { status: res.statusCode, headers });
 }
 
+async function fetchAsset(assets, request, url) {
+  const pathname = url.pathname;
+  if (pathname.endsWith('/')) url.pathname += 'index.html';
+  const response = await assets.fetch(new Request(url, request));
+  if (response.status !== 404 || /\.[^/]+$/.test(pathname)) return response;
+  url.pathname = pathname.replace(/\/$/, '') + '.html';
+  const fallback = await assets.fetch(new Request(url, request));
+  return fallback.status === 404 ? response : fallback;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -76,7 +86,8 @@ export default {
       target.search = url.search;
       return Response.redirect(target, 308);
     }
-    const rewrite = rewrites.get(pathname);
+    const calculator = /^\/calculators\/([^/.]+)\/?$/.exec(pathname);
+    const rewrite = rewrites.get(pathname) ?? (calculator && `/calculators/${calculator[1]}/index.html`);
     if (rewrite) {
       const target = new URL(rewrite, url);
       for (const [key, value] of target.searchParams) url.searchParams.set(key, value);
@@ -87,7 +98,7 @@ export default {
     try {
       response = handler
         ? await invoke(handler, request, url)
-        : await env.ASSETS.fetch(new Request(url, request));
+        : await fetchAsset(env.ASSETS, request, url);
     } catch (error) {
       console.error('PilotDesk request failed', pathname, error);
       response = Response.json({ error: 'Request failed.' }, { status: 500 });

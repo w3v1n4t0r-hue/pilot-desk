@@ -1,0 +1,320 @@
+{
+  "redirects": [
+    {
+      "source": "/favicon.ico",
+      "destination": "/favicon.svg",
+      "permanent": true
+    },
+    {
+      "source": "/calculators",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/calculators/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/calculators/turn-radius",
+      "destination": "/calculators/rate-of-turn/",
+      "permanent": true
+    },
+    {
+      "source": "/calculators/turn-radius/",
+      "destination": "/calculators/rate-of-turn/",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/guides.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/",
+      "destination": "/guides.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/pilot-seo-priority.html",
+      "destination": "/tools.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/wind-correction-angle.html",
+      "destination": "/guides/wind-triangle.html#correction",
+      "permanent": true
+    },
+    {
+      "source": "/guides/groundspeed-vs-airspeed.html",
+      "destination": "/guides/wind-triangle.html#groundspeed",
+      "permanent": true
+    },
+    {
+      "source": "/guides/course-heading-track.html",
+      "destination": "/guides/wind-triangle.html#course-heading-track",
+      "permanent": true
+    },
+    {
+      "source": "/guides/true-magnetic-heading.html",
+      "destination": "/guides/wind-triangle.html#true-magnetic",
+      "permanent": true
+    },
+    {
+      "source": "/guides/metar-wind-and-gusts.html",
+      "destination": "/guides/metar-taf.html#wind",
+      "permanent": true
+    },
+    {
+      "source": "/guides/metar-ceiling-and-visibility.html",
+      "destination": "/guides/metar-taf.html#ceiling",
+      "permanent": true
+    },
+    {
+      "source": "/guides/taf-change-groups.html",
+      "destination": "/guides/metar-taf.html#taf-timeline",
+      "permanent": true
+    },
+    {
+      "source": "/guides/crosswind-component-chart.html",
+      "destination": "/guides/crosswind-component.html#quick-chart",
+      "permanent": true
+    },
+    {
+      "source": "/guides/runway-numbers-and-headings.html",
+      "destination": "/guides/reciprocal-heading.html#runway-designators",
+      "permanent": true
+    },
+    {
+      "source": "/guides/endurance-range.html",
+      "destination": "/guides/fuel-planning.html#endurance-range",
+      "permanent": true
+    },
+    {
+      "source": "/guides/fuel-weight.html",
+      "destination": "/guides/avgas-weight-per-gallon.html#fuel-types",
+      "permanent": true
+    },
+    {
+      "source": "/guides/vfr-navlog.html",
+      "destination": "/guides/navigation-reference.html#vfr-navlog",
+      "permanent": true
+    },
+    {
+      "source": "/guides/single-engine-service-ceiling.html",
+      "destination": "/guides/service-ceiling-vs-absolute-ceiling.html#oei-service-ceiling",
+      "permanent": true
+    },
+    {
+      "source": "/guides/standard-rate-turn.html",
+      "destination": "/guides/turn-radius-rate.html#standard-rate-turn",
+      "permanent": true
+    },
+    {
+      "source": "/guides/how-far-can-an-airplane-glide.html",
+      "destination": "/guides/glide-range.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/cessna-172-glide-distance.html",
+      "destination": "/guides/glide-range.html#aircraft-data",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/airport-search",
+      "destination": "/api/navigation-lookup?pdLookup=airport-search"
+    },
+    {
+      "source": "/api/airport-search/",
+      "destination": "/api/navigation-lookup?pdLookup=airport-search"
+    },
+    {
+      "source": "/api/nearby-airports",
+      "destination": "/api/navigation-lookup?pdLookup=nearby-airports"
+    },
+    {
+      "source": "/api/nearby-airports/",
+      "destination": "/api/navigation-lookup?pdLookup=nearby-airports"
+    },
+    {
+      "source": "/api/navigation",
+      "destination": "/api/navigation-lookup?pdLookup=navigation"
+    },
+    {
+      "source": "/api/navigation/",
+      "destination": "/api/navigation-lookup?pdLookup=navigation"
+    },
+    {
+      "source": "/calculators/weight-balance-builder",
+      "destination": "/weight-balance.html"
+    },
+    {
+      "source": "/calculators/weight-balance-builder/",
+      "destination": "/weight-balance.html"
+    },
+    {
+      "source": "/calculators/:slug",
+      "destination": "/calculators/:slug/index.html"
+    },
+    {
+      "source": "/calculators/:slug/",
+      "destination": "/calculators/:slug/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.html)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/calculators/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self' https: data: blob:; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https:; worker-src 'self' blob:; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/weather-fixed.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/weather.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/site.webmanifest",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/ads.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/favicon.svg",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "image/svg+xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {culturalUrl,culturalData} from '../assets/cultural-core.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {stationLabel,number,airportCategory,airspaceBelow,navLevel,hazardMatches,safeBounds,faaQueryUrl} from '../assets/public-layer-core.mjs';
+import {stationLabel,number,airportCategory,airspaceBelow,navLevel,hazardMatches,safeBounds,faaQueryUrl,layerStatusLabel} from '../assets/public-layer-core.mjs';
 import {supported,sourceDescription} from '../assets/public-layers.mjs';
 const require=createRequire(import.meta.url);
 assert.equal(number(null),null);assert.equal(number(''),null);assert.equal(number(false),null);assert.equal(number(0),0);
@@ -62,3 +62,8 @@ const winds=G.grid(stations,[47.99,-97.01,48.01,-96.99],6000);assert.equal(winds
 console.log('Wind grid checks passed: vector interpolation, north crossing, exact station, range limit and close-up coverage.');
 
 const overpass=new URL(culturalUrl('place_labels',[47.94,-97.2,47.96,-97.18]));assert.equal(overpass.hostname,'overpass-api.de');assert.match(overpass.searchParams.get('data'),/out geom 500/);assert.throws(()=>culturalUrl('constructor',[47,-98,48,-97]));assert.throws(()=>culturalUrl('place_labels',[47,-98,48,-97]),/Zoom in/);assert.equal(culturalData({elements:[{id:1,type:'node',lat:47.95,lon:-97.19,tags:{name:'Test'}}]},'place_labels').geojson.features.length,1);assert.throws(()=>culturalData({remark:'overloaded',elements:[]},'place_labels'));
+
+for(const status of ['zoom 8+','zoom in','Zoom in to load FAA detail (maximum 12° bounds).'])assert.equal(layerStatusLabel(status),'Zoom in');
+assert.equal(layerStatusLabel('Unavailable · FAA map connection failed.'),'Unavailable');
+assert.equal(layerStatusLabel('Available · 4 features'),'');
+assert.equal(layerStatusLabel('loading'),'Loading');

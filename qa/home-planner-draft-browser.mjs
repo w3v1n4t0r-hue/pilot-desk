@@ -68,10 +68,54 @@ try {
   await go('/route-planner.html?flight=fixture-flight');
   await page.waitForFunction(expected=>document.querySelector('#rpRoute')?.value===expected,savedRoute);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),draft,'Opening the saved flight does not overwrite the draft');
+  const drawer = page.locator('#rpEditorToggle');
+  await drawer.waitFor();
+  if(await drawer.getAttribute('aria-expanded')!=='true')await drawer.click();
+  const existingReview = page.getByRole('link',{name:'Review saved flight',exact:true});
+  await existingReview.waitFor({state:'visible'});
+  assert.equal(await existingReview.getAttribute('href'),'/flight-brief.html?id=fixture-flight',
+    'Review must point to the reopened saved flight, not the separate draft');
+  // Guest practice must be opt-in and remain separate from a real saved flight.
+  await go('/');
+  const sample = hero.locator('[data-slide]').getByRole('link',{name:'Try a sample flight',exact:true});
+  await sample.click();
+  await page.waitForURL(url=>url.pathname==='/route-planner.html'&&url.searchParams.get('lesson')==='xc-navlog');
+  const loadPractice = page.getByRole('button',{name:'Load practice route',exact:true});
+  await loadPractice.waitFor();
+  assert.equal(await page.locator('#rpRoute').inputValue(),draftRoute);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),draft);
+  const procedures = '[{"id":"fixture-procedure","name":"Synthetic procedure"}]';
+  await page.evaluate(value=>localStorage.setItem('pd-route-procedures',value),procedures);
+  const review = page.getByRole('link',{name:'Review saved flight',exact:true});
+  assert.equal(await review.count(),0,'Review must stay hidden until a sample is saved');
+  await loadPractice.click();
+  await page.locator('[data-rp-practice-label]').waitFor({state:'attached'});
+  const practiceRoute = await page.locator('#rpRoute').inputValue();
+  assert.match(practiceRoute,/^PRACTICE-NORTH,/);
+  await page.getByRole('button',{name:'Save flight',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#rpStatus')?.textContent==='Flight saved on this device.');
+  const practiceId = new URL(page.url()).searchParams.get('flight');
+  assert(practiceId && practiceId!=='fixture-flight');
+  const flights = await page.evaluate(()=>JSON.parse(localStorage.getItem('pd-saved-flights')));
+  assert.deepEqual(flights.find(f=>f.id===practiceId)?.procedures,[]);
+  assert.equal(flights.find(f=>f.id==='fixture-flight')?.route,savedRoute);
+  await review.waitFor({state:'visible'});
+  assert.equal(await review.getAttribute('href'),'/flight-brief.html?id='+encodeURIComponent(practiceId),
+    'Review must point to the newly saved practice flight, not the previous saved flight');
+  const reviewRect = await review.boundingBox();
+  assert(reviewRect && reviewRect.x>=0 && reviewRect.x+reviewRect.width<=width);
+  await review.focus();
+  await review.press('Enter');
+  await page.locator('[data-practice-brief]').getByText('Contains fictional practice waypoints.',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Reopen practice navlog',exact:true}).click();
+  await page.waitForURL(url=>url.pathname==='/route-planner.html'&&url.searchParams.get('flight')===practiceId);
+  await page.locator('[data-rp-practice-label]').waitFor({state:'attached'});
+  assert.equal(await page.locator('#rpRoute').inputValue(),practiceRoute);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pd-route-procedures')),procedures);
   assert.deepEqual(exposed,[]);
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(`PASS ${width}px: default/stale links, draft keyboard handoff, separate saved flight, no data disclosure`);
+  console.log(`PASS ${width}px: default/stale links, draft keyboard handoff, separate saved flight, guest practice save and reopen, no data disclosure`);
  }
  const noJs=await browser.newPage({javaScriptEnabled:false});
  await noJs.route('**/*',route=>new URL(route.request().url()).origin!==origin?route.abort():route.fulfill({path:path.join(root,'index.html'),contentType:'text/html'}));

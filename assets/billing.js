@@ -32,8 +32,8 @@ async function client(){
 }
 async function config(){
  try{
-  const r=await fetch(SUPABASE_URL+'/functions/v1/billing-checkout',{headers:{apikey:SUPABASE_PUBLISHABLE_KEY}});
-  if(!r.ok)throw Error('Checkout availability could not be checked. Try again.');const d=await r.json().catch(()=>({}));state.configured=Boolean(d.configured);state.schoolConfigured=Boolean(d.schoolConfigured);
+  const r=await fetch(SUPABASE_URL+'/functions/v1/billing-checkout',{cache:'no-store',headers:{apikey:SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw Error('Checkout availability could not be checked. Try again.');const d=await r.json();if(typeof d?.configured!=='boolean'||typeof d?.schoolConfigured!=='boolean')throw Error('Invalid checkout availability');state.configured=d.configured;state.schoolConfigured=d.schoolConfigured;
  }catch{state.configured=null;state.schoolConfigured=null;state.error='Billing availability could not be checked. Check your connection and retry.';}
 }
 async function refresh(){
@@ -52,6 +52,7 @@ async function refresh(){
 }
 async function invoke(name,body){
  const s=await refresh();if(!s.session)throw Object.assign(new Error('Sign in to continue.'),{code:'sign_in_required'});
+ if(name==='billing-checkout'&&(body?.plan==='school'?s.schoolConfigured:s.configured)!==true)throw Object.assign(new Error('New subscriptions are unavailable right now. Reload and try again later.'),{code:'checkout_unavailable'});
  const r=await fetch(SUPABASE_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+s.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Billing request failed.'),{code:d.code||'billing_error',status:r.status});return d;
 }

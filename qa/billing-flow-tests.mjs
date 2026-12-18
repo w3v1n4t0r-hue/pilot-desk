@@ -44,3 +44,43 @@ const req={method:'POST',headers:new Headers({Authorization:'Bearer test-token'}
 assert.equal((await edge(req)).status,500);assert.equal(stripeCalls,0);
 existing={ok:true};assert.equal((await edge(req)).status,409);assert.equal(stripeCalls,0);
 console.log('Billing flow checks passed: lookup outages, duplicate-click guard, verified Stripe destinations, backend failures, and existing paid-plan protection.');
+
+// Verify buyer-facing readiness states without contacting production.
+const pricingJS=fs.readFileSync('assets/pricing-billing.js','utf8');
+const controls=new Map();
+const makeControl=()=>({disabled:true,dataset:{},textContent:'',hidden:true,attrs:{},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]}});
+const status=makeControl(),proButton=makeControl(),listeners=new Map();controls.set('#pdPricingBillingStatus',status);controls.set('#pdStartPro',proButton);
+let priceCheckout=0,pricePortal=0;
+vm.runInNewContext(pricingJS,{window:{PilotDeskBilling:{checkout:async()=>{priceCheckout++},portal:async()=>{pricePortal++}}},document:{readyState:'loading',querySelector:s=>controls.get(s),addEventListener:(k,f)=>listeners.set(k,f)},location:{href:'https://pd.test/pricing.html',assign(){}},URL});
+const uiUpdate=detail=>listeners.get('pilotdesk:billing')({detail});
+const priceClick=()=>listeners.get('click')({target:{closest:()=>proButton},preventDefault(){}});
+await uiUpdate({configured:false});assert.equal(proButton.disabled,true);assert.match(status.textContent,/unavailable/);
+await priceClick();assert.equal(priceCheckout,0);
+await uiUpdate({configured:null,error:'network error'});assert.equal(proButton.disabled,true);assert.match(status.textContent,/could not be verified/);
+await uiUpdate({configured:true,session:null});assert.equal(proButton.disabled,false);assert.match(status.textContent,/Sign in/);
+await priceClick();assert.equal(priceCheckout,1);
+await uiUpdate({configured:false,isPro:true,subscription:{cancel_at_period_end:true}});assert.equal(proButton.disabled,false);assert.match(status.textContent,/current billing period/);
+await priceClick();assert.equal(pricePortal,1,'Existing paid members must retain portal access even when enrollment is off');
+
+// Run the deployed webhook algorithm in an isolated runtime with synthetic signed events.
+const {createHmac}=await import('node:crypto');
+let webhook,upserts=[],providerReads=0;
+let stripeSub={id:'sub_fixture',customer:'cus_fixture',metadata:{supabase_user_id:'fixture-user'},items:{data:[{price:{id:env.STRIPE_PRO_PRICE_ID}}]},status:'active',current_period_end:Math.floor(Date.now()/1000)+3600,cancel_at_period_end:false};
+const webhookCode=stripTypeScriptTypes(fs.readFileSync('supabase/functions/stripe-webhook/index.ts','utf8').replace(/^import[^\n]+\n/,''));
+vm.runInNewContext(webhookCode,{Deno:{env:{get:k=>env[k]},serve:fn=>webhook=fn},Response,URLSearchParams,crypto,TextEncoder,console:{error(){}},fetch:async(url,req)=>{
+ if(url.startsWith('https://api.stripe.com/v1/subscriptions/')){providerReads++;return {ok:true,json:async()=>stripeSub};}
+ if(url.startsWith('https://test.supabase.co/rest/v1/billing_subscriptions?on_conflict=')&&req?.method==='POST'){upserts.push(JSON.parse(req.body));return {ok:true};}
+ throw Error('Unexpected outgoing fixture request');
+}});
+const eventRequest=(type,object,{signature=true,age=0}={})=>{
+ const body=JSON.stringify({type,data:{object}}),t=Math.floor(Date.now()/1000)-age;
+ const mac=signature?createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(t+'.'+body).digest('hex'):'0'.repeat(64);
+ return new Request('https://pd.test/webhook',{method:'POST',body,headers:{'Stripe-Signature':`t=${t},v1=${mac}`}});
+};
+let received=await webhook(eventRequest('checkout.session.completed',{subscription:'sub_fixture'},{signature:false}));assert.equal(received.status,400);assert.equal(providerReads,0);
+received=await webhook(eventRequest('checkout.session.completed',{subscription:'sub_fixture'},{age:301}));assert.equal(received.status,400);assert.equal(providerReads,0);
+received=await webhook(eventRequest('checkout.session.completed',{subscription:'sub_fixture'}));assert.equal(received.status,200);assert.equal(upserts.at(-1).plan,'pro');assert.equal(upserts.at(-1).status,'active');
+stripeSub={...stripeSub,cancel_at_period_end:true};received=await webhook(eventRequest('customer.subscription.updated',{id:'sub_fixture'}));assert.equal(received.status,200);assert.equal(upserts.at(-1).plan,'pro');assert.equal(upserts.at(-1).cancel_at_period_end,true);
+stripeSub={...stripeSub,status:'canceled'};received=await webhook(eventRequest('customer.subscription.deleted',{id:'sub_fixture'}));assert.equal(received.status,200);assert.equal(upserts.at(-1).plan,'free');assert.equal(upserts.at(-1).status,'canceled');
+stripeSub={...stripeSub,status:'active',items:{data:[{price:{id:'price_fixture_unknown'}}]}};received=await webhook(eventRequest('customer.subscription.updated',{id:'sub_fixture'}));assert.equal(received.status,500);assert.equal(upserts.length,3,'An unrecognized price cannot change access');
+console.log('Buyer readiness and signed webhook fixtures passed: blocked enrollment, customer portal, paid activation, cancellation and unknown-price refusal.');

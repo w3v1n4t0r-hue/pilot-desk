@@ -28,6 +28,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Build Astro migration output
         run: npm run build
+      - name: Check production monitor classification
+        run: python3 qa/production-watch-tests.py
       - name: Check Astro migration
         run: node qa/astro-migration.mjs
       - name: Check JavaScript syntax

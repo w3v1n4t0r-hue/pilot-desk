@@ -22,7 +22,7 @@ check(read(keyFile).trim()===key,'IndexNow key file contents must exactly match 
 check(indexNowScript.includes("HOST='www.pilot-desk.com'"),'IndexNow payload must use the canonical www host');
 check(indexNowScript.includes(`KEY='${key}'`),'IndexNow payload must use the deployed verification key');
 check(indexNow.includes('https://api.indexnow.org/indexnow'),'IndexNow workflow must submit to the global IndexNow endpoint');
-check(indexNow.includes('Wait for Vercel production success'),'IndexNow must wait until production is actually live');
+check(indexNow.includes('Wait for the Cloudflare production revision') && indexNow.includes('deploy-commit.txt?revision=$GITHUB_SHA') && indexNow.includes('[ "$revision" = "$GITHUB_SHA" ] && probe_live') && indexNow.includes("steps.deploy.outputs.ready == 'true'") && indexNow.includes('if probe_live; then'),'IndexNow must verify the live revision on push and live key/sitemap on scheduled or manual runs before submission');
 check(indexNow.includes('statuses: read'),'IndexNow workflow needs read access to the Vercel commit status');
 check(indexNow.includes('actions/cache@v4'),'IndexNow workflow must avoid resubmitting unchanged searchable content');
 check(indexNow.includes("cron: '17 */2 * * *'"),'IndexNow needs a scheduled recovery pass for delayed deployments');

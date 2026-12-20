@@ -36,16 +36,29 @@ jobs:
             "https://www.pilot-desk.com/c731d63e44f2d52fcd122041601cfb22.txt"
           )
           failed=0
+          body=$(mktemp)
+          headers=$(mktemp)
+          trap 'rm -f "$body" "$headers"' EXIT
           for url in "${urls[@]}"; do
-            code=$(curl -L -sS -o /tmp/pd-watch-body -w '%{http_code}'               --connect-timeout 10 --max-time 30               --retry 3 --retry-delay 3 --retry-all-errors "$url" || echo "000")
-            echo "$code $url"
-            if [ "$code" != "200" ] || [ ! -s /tmp/pd-watch-body ]; then
-              failed=1
+            : > "$body"
+            : > "$headers"
+            if ! code=$(curl -L -sS -o "$body" -D "$headers" -w '%{http_code}' \
+              --connect-timeout 10 --max-time 25 "$url"); then
+              code=000
             fi
-            if [[ "$url" == */ads.txt ]] && ! grep -Fxq "google.com, pub-2325772529624834, DIRECT, f08c47fec0942fa0" /tmp/pd-watch-body; then
+            echo "$code $url"
+            if [ "$code" = "429" ]; then
+              grep -Ei '^(retry-after|server|cf-ray|x-vercel-id):' "$headers" || true
+              echo "Rate limited; stopping this probe batch to avoid amplifying throttling."
+              exit 1
+            fi
+            if [ "$code" != "200" ] || [ ! -s "$body" ]; then
+              failed=1
+            elif [[ "$url" == */ads.txt ]] && ! grep -Fxq "google.com, pub-2325772529624834, DIRECT, f08c47fec0942fa0" "$body"; then
               echo "ads.txt publisher record missing at $url"
               failed=1
             fi
+            sleep 2
           done
           test "$failed" = "0"
 

@@ -19,11 +19,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check critical production URLs
+        id: probe
         shell: bash
         run: |
           set -euo pipefail
           urls=(
             "https://www.pilot-desk.com/"
+            "https://www.pilot-desk.com/route-planner.html"
             "https://www.pilot-desk.com/tools.html"
             "https://www.pilot-desk.com/weather.html"
             "https://www.pilot-desk.com/daily/"
@@ -35,35 +37,76 @@ jobs:
             "https://www.pilot-desk.com/sitemap-index.xml"
             "https://www.pilot-desk.com/c731d63e44f2d52fcd122041601cfb22.txt"
           )
-          failed=0
-          body=$(mktemp)
-          headers=$(mktemp)
-          trap 'rm -f "$body" "$headers"' EXIT
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          body="$scratch/body"
+          headers="$scratch/headers"
+          actionable=false
+          limited_count=0
+          checked=0
+          passed=0
+          failures=0
+          limited_url=""
           for url in "${urls[@]}"; do
             : > "$body"
             : > "$headers"
-            if ! code=$(curl -L -sS -o "$body" -D "$headers" -w '%{http_code}' \
-              --connect-timeout 10 --max-time 25 "$url"); then
+            if ! code=$(curl -LsS -o "$body" -D "$headers" -w '%{http_code}' \
+                --connect-timeout 10 --max-time 25 "$url"); then
               code=000
             fi
-            echo "$code $url"
-            if [ "$code" = "429" ]; then
-              grep -Ei '^(retry-after|server|cf-ray|x-vercel-id):' "$headers" || true
-              echo "Rate limited; stopping this probe batch to avoid amplifying throttling."
-              exit 1
+            checked=$((checked + 1))
+            printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$code" "$url"
+            if [ "$code" = 429 ]; then
+              echo "Production probe rate-limited; remaining checks inconclusive."
+              # Ignore headers from earlier redirects; record only final response hints.
+              awk '/^HTTP\// { retry = ray = server = vercel = "" }
+                   tolower($0) ~ /^retry-after:/ { retry = $0; sub(/\r$/, "", retry) }
+                   tolower($0) ~ /^cf-ray:/ { ray = $0; sub(/\r$/, "", ray) }
+                   tolower($0) ~ /^server:/ { server = $0; sub(/\r$/, "", server) }
+                   tolower($0) ~ /^x-vercel-id:/ { vercel = $0; sub(/\r$/, "", vercel) }
+                   END { if (retry != "") print retry; if (ray != "") print ray;
+                         if (server != "") print server; if (vercel != "") print vercel }' "$headers"
+              limited_count=1
+              limited_url="$url"
+              break
             fi
-            if [ "$code" != "200" ] || [ ! -s "$body" ]; then
-              failed=1
+            if [ "$code" != 200 ]; then
+              actionable=true
+              failures=$((failures + 1))
+            elif [ ! -s "$body" ]; then
+              echo "Production probe got an empty response at $url"
+              actionable=true
+              failures=$((failures + 1))
             elif [[ "$url" == */ads.txt ]] && ! grep -Fxq "google.com, pub-2325772529624834, DIRECT, f08c47fec0942fa0" "$body"; then
               echo "ads.txt publisher record missing at $url"
-              failed=1
+              actionable=true
+              failures=$((failures + 1))
+            else
+              passed=$((passed + 1))
             fi
-            sleep 2
+            if [ "$checked" -lt "${#urls[@]}" ]; then sleep 2; fi
           done
-          test "$failed" = "0"
+          # Explain incomplete sweeps on the Actions summary without claiming an outage.
+          if [ "$actionable" = true ]; then
+            result="Failed response checks"
+          elif [ "$limited_count" = 1 ]; then
+            result="Inconclusive (rate-limited)"
+          else
+            result="All response checks passed"
+          fi
+          {
+            printf '## PilotDesk production watch: %s\n\n' "$result"
+            printf -- '- Attempted: %s of %s URLs\n' "$checked" "${#urls[@]}"
+            printf -- '- Passed: %s; failed: %s; rate-limited: %s; not attempted: %s\n' "$passed" "$failures" "$limited_count" "$((${#urls[@]} - checked))"
+            if [ "$limited_count" = 1 ]; then
+              printf -- '- HTTP 429 at %s; the remaining checks were stopped. Visitor impact is unknown.\n' "$limited_url"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "actionable_failure=$actionable" >> "$GITHUB_OUTPUT"
+          [ "$actionable" = false ] && [ "$limited_count" = 0 ]
 
       - name: Open or update production-health issue
-        if: failure()
+        if: failure() && steps.probe.outputs.actionable_failure == 'true'
         uses: actions/github-script@v7
         with:
           script: |

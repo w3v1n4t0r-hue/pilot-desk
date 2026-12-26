@@ -32,6 +32,17 @@ for(const page of [
  'guides/single-engine-climb-performance.html','guides/service-ceiling-vs-absolute-ceiling.html'
 ]) check(read(page).includes('/guides/multiengine-checkride-study-guide.html'),page+': missing authority backlink to multi-engine hub');
 
+// Preserve the complete first answer, safety limit and meaningful next study destination.
+const feather=read('guides/feathering-vs-windmilling-propeller.html');
+const firstAnswer=feather.match(/<p data-pd-propeller-answer>(.*?)<\/p>/s)?.[1]||'';
+const firstLimit=feather.match(/<p data-pd-propeller-limit>(.*?)<\/p>/s)?.[1]||'';
+const nextStudy=feather.match(/<p data-pd-propeller-next>(.*?)<\/p>/s)?.[1]||'';
+check(/Windmilling:.*airflow.*creating drag.*Feathered:.*reduces that drag/s.test(firstAnswer),'Feathering comparison must answer both parts first');
+check(/does not guarantee a climb.*POH\/AFM/s.test(firstLimit),'Feathering first answer must retain the performance/procedure limitation');
+check(nextStudy.includes('href="/guides/single-engine-climb-performance.html"'),'Feathering first answer missing relevant follow-up');
+check(feather.indexOf('data-pd-propeller-answer')<feather.indexOf('data-pd-propeller-limit')&&feather.indexOf('data-pd-propeller-limit')<feather.indexOf('data-pd-propeller-next')&&feather.indexOf('data-pd-propeller-next')<feather.indexOf('<h2>'),'Feathering answer, limit and study link must precede details in that order');
+check(feather.includes('14_afh_ch13.pdf#page=5'),'Feathering needs a precise FAA drag figure citation');
+
 check(weather.includes('/guides/aviation-weather-reference.html'),'Weather lookup must link to its weather reference');
 const weatherReference=read('guides/aviation-weather-reference.html');
 for(const href of ['/guides/crosswind-component.html','/guides/density-altitude.html','/calculators/isa-temperature/'])

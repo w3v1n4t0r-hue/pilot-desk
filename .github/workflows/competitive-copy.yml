@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - 'src/pages/index.astro'
+      - 'src/components/HeroPrototype.astro'
+      - 'src/scripts/hero-scenes.js'
+      - 'assets/hero-prototype.*'
+      - 'assets/hero-scenes/**'
+      - 'qa/hero-responsive-assets-browser.mjs'
       - 'src/data/site.mjs'
       - 'flight-training.html'
       - 'src/pages/flight-training.astro'
@@ -19,13 +24,32 @@ on:
       - 'assets/pilotdesk-navigation-2026.css'
       - 'assets/visual-system.css'
       - 'qa/navigation-overlap-browser.mjs'
+      - 'qa/navigation-animation-settle.mjs'
+      - 'qa/navigation-animation-settle-browser.mjs'
       - 'about.html'
       - 'aircraft.html'
       - 'flights.html'
       - 'assets/aircraft-v2.js'
       - 'assets/aircraft-training.js'
       - 'qa/aircraft-profile-browser.mjs'
+      - 'assets/weight-balance.js'
+      - 'assets/wb-cabin.js'
+      - 'qa/wb-profile-completeness-browser.mjs'
+      - 'qa/aircraft-save-reliability-browser.mjs'
       - 'assets/flights.js'
+      - 'assets/pro-preflight.js'
+      - 'assets/navlog-core.js'
+      - 'preflight-brief.html'
+      - 'qa/practice-saved-flight-boundary-browser.mjs'
+      - 'qa/my-flights-async-save-browser.mjs'
+      - 'assets/flight-journey.js'
+      - 'assets/flight-store.js'
+      - 'assets/route-navigation.js'
+      - 'qa/legacy-flight-planner-brief-browser.mjs'
+      - 'qa/planner-required-inputs-browser.mjs'
+      - 'qa/brief-required-inputs-browser.mjs'
+      - 'qa/brief-review-race-browser.mjs'
+      - 'qa/route-api-outage-browser.mjs'
       - 'assets/global-nav.js'
       - 'src/data/nav-first-click.mjs'
       - 'src/components/Header.astro'
@@ -36,6 +60,18 @@ on:
       - 'assets/airport-*.mjs'
       - 'data/airports/**'
       - 'qa/airport-panel-browser.mjs'
+      - 'airport.html'
+      - 'assets/airport.js'
+      - 'qa/airport-workspace-race-browser.mjs'
+      - 'api/procedures.js'
+      - 'assets/procedures.js'
+      - 'assets/procedure-viewer.css'
+      - 'qa/procedure-edition-browser.mjs'
+      - 'qa/account-recovery-return-browser.mjs'
+      - 'account.html'
+      - 'assets/account.js'
+      - 'assets/calculator-access.js'
+      - 'assets/supabase-client.js'
       - 'qa/tool-startup-browser.mjs'
       - 'for-flight-schools.html'
       - 'for-cfis.html'
@@ -43,6 +79,8 @@ on:
       - 'weather.html'
       - 'src/components/HomePlans.astro'
       - 'assets/home-desk.css'
+      - 'assets/map-tools.js'
+      - 'qa/chart-ruler-keyboard-browser.mjs'
       - 'assets/route-planner.*'
       - 'route-planner.html'
       - 'pricing.html'
@@ -51,18 +89,27 @@ on:
       - 'qa/competitive-copy-browser.mjs'
       - 'qa/visual-priority-browser.mjs'
       - 'qa/saved-flight-journey-browser.mjs'
+      - 'qa/practice-draft-browser.mjs'
+      - 'assets/route-performance.js'
+      - 'assets/route-save.js'
+      - 'qa/planner-procedure-edition-browser.mjs'
+      - 'qa/procedure-edition-browser.mjs'
+      - 'assets/procedures.js'
+      - 'api/procedures.js'
       - 'qa/cross-country-navlog-browser.mjs'
       - 'training/cross-country-navlog.html'
       - 'assets/cross-country-navlog.css'
+      - 'assets/social-cross-country-navlog.png'
       - 'assets/flight-brief.js'
       - 'assets/analytics.js'
+      - 'qa/analytics-privacy-browser.mjs'
       - '.github/workflows/competitive-copy.yml'
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       PILOTDESK_TEST_ROOT: dist
       PILOTDESK_LEAFLET_JS: /tmp/pilotdesk-leaflet.js
@@ -82,8 +129,13 @@ jobs:
           curl -fsSL --retry 3 https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o "$PILOTDESK_LEAFLET_CSS"
       - name: Check navigation and aircraft regressions
         run: |
+          node qa/navigation-animation-settle-browser.mjs
           node qa/navigation-overlap-browser.mjs
           node qa/aircraft-profile-browser.mjs
+          node qa/wb-profile-completeness-browser.mjs
+          node qa/account-recovery-return-browser.mjs
+      - name: Check responsive homepage assets
+        run: node qa/hero-responsive-assets-browser.mjs
       - name: Check desktop and mobile tasks
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/pilotdesk-preview.log 2>&1 &
@@ -93,9 +145,25 @@ jobs:
       - name: Check airport, study, and saved-flight journeys
         run: |
           node qa/airport-panel-browser.mjs
+          node qa/airport-workspace-race-browser.mjs
+          node qa/practice-saved-flight-boundary-browser.mjs
+          node qa/my-flights-async-save-browser.mjs
           node qa/visual-priority-browser.mjs
           node qa/saved-flight-journey-browser.mjs
+          node qa/practice-draft-browser.mjs
+          node qa/analytics-privacy-browser.mjs
+          node qa/planner-procedure-edition-browser.mjs
           node qa/cross-country-navlog-browser.mjs
+          node qa/chart-ruler-keyboard-browser.mjs
+      - name: Verify integrated flight reliability
+        run: |
+          node qa/aircraft-save-reliability-browser.mjs
+          node qa/procedure-edition-browser.mjs
+          node qa/legacy-flight-planner-brief-browser.mjs
+          node qa/planner-required-inputs-browser.mjs
+          node qa/brief-required-inputs-browser.mjs
+          node qa/brief-review-race-browser.mjs
+          node qa/route-api-outage-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

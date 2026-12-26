@@ -90,6 +90,18 @@ for(const route of [
  'https://www.pilot-desk.com/tools.html'
 ]) if(!sitemap.includes('<loc>'+route+'</loc>')) failures.push('sitemap-core.xml: missing changed SEO route '+route);
 
+// Push-time IndexNow reads checked-in sitemaps; compare them with the generated
+// public sitemap so new indexable routes don't silently miss the push submission.
+if(fs.existsSync('dist/sitemap-auto.xml')){
+ const locations=xml=>[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].trim());
+ const built=new Set(locations(fs.readFileSync('dist/sitemap-auto.xml','utf8')));
+ const repo=new Set(fs.readdirSync('.').filter(name=>/^sitemap.*\.xml$/.test(name))
+  .map(name=>fs.readFileSync(name,'utf8')).filter(xml=>/<urlset\b/.test(xml))
+  .flatMap(locations).filter(url=>url.startsWith('https://www.pilot-desk.com/')));
+ for(const url of built)if(!repo.has(url))failures.push('IndexNow push sitemap missing '+url);
+ for(const url of repo)if(!built.has(url))failures.push('IndexNow push sitemap includes a noncanonical or retired URL '+url);
+}
+
 const pricing=rows.find(r=>r.file==='pricing.html');
 if(pricing){
  for(const phrase of ['PilotDesk Pro','$5','FREE INSTRUCTOR RESOURCES','School accounts, student dashboards, and shared-aircraft libraries are not offered.'])if(!pricing.h.includes(phrase))fail(pricing,`pricing page missing current plan signal: ${phrase}`);

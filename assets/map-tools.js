@@ -40,9 +40,14 @@
       const group=L.layerGroup().addTo(map);let active=false,points=[];
       const result=panel.querySelector('#rpMeasureResult');
       function reset(){points=[];group.clearLayers();result.textContent='Click two points on the chart.';}
-      function toggle(on){if(on){const plot=document.getElementById('rpPlotMode');if(plot?.getAttribute('aria-pressed')==='true')plot.click();}active=on;panel.hidden=!on;button.setAttribute('aria-pressed',String(on));container.style.cursor=on||document.getElementById('rpPlotMode')?.getAttribute('aria-pressed')==='true'?'crosshair':'';if(on)reset();else{group.clearLayers();button.focus({preventScroll:true});}}
+      function restoreFocus(){
+        const target=[button,document.getElementById('rpRouteActions'),document.getElementById('rpEditorToggle')]
+          .find(control=>control&&!control.disabled&&control.getClientRects().length);
+        target?.focus({preventScroll:true});
+      }
+      function toggle(on,returnFocus=true){if(on){const plot=document.getElementById('rpPlotMode');if(plot?.getAttribute('aria-pressed')==='true')plot.click();}active=on;panel.hidden=!on;button.setAttribute('aria-pressed',String(on));container.style.cursor=on||document.getElementById('rpPlotMode')?.getAttribute('aria-pressed')==='true'?'crosshair':'';if(on)reset();else{group.clearLayers();if(returnFocus)restoreFocus();}}
       button.addEventListener('click',()=>toggle(!active));panel.querySelector('[data-measure-reset]').addEventListener('click',reset);panel.querySelector('[data-measure-close]').addEventListener('click',()=>toggle(false));
-      document.getElementById('rpPlotMode')?.addEventListener('click',()=>{if(active)toggle(false);});
+      document.getElementById('rpPlotMode')?.addEventListener('click',()=>{if(active)toggle(false,false);});
       map.on('click',event=>{
         if(!active)return;if(points.length===2)reset();points.push({lat:event.latlng.lat,lng:((event.latlng.lng+180)%360+360)%360-180});
         L.circleMarker(points.at(-1),{pane:'pdRoutePane',radius:5,color:'#fff',weight:2,fillColor:'#08090b',fillOpacity:1,interactive:false}).addTo(group);
@@ -51,7 +56,11 @@
         if(value.points.length)L.polyline(value.points,{pane:'pdRoutePane',color:'#f5f5f5',weight:2,dashArray:'6 5',interactive:false}).addTo(group);
         result.textContent=value.distance.toFixed(1)+' NM · '+(value.bearing===null?'Bearing undefined':String(Math.round(value.bearing)%360).padStart(3,'0')+'° true');
       });
-      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active)toggle(false);});
+      // Cancel the active tool before Escape can close the editor or leave fullscreen.
+      window.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||!active)return;
+        event.preventDefault();event.stopImmediatePropagation();toggle(false);
+      },true);
     }
     document.addEventListener('pilotdesk:map-ready',boot,{once:true});
     document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();

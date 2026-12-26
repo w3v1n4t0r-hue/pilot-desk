@@ -50,6 +50,37 @@
     }
     return path;
   }
+  async function readJsonResponse(response, label = "Aviation data") {
+    if (response.status === 429)
+      throw Error(label + " is temporarily rate-limited (HTTP 429). Try again later.");
+    let data;
+    try { data = await response.json(); }
+    catch {
+      throw Error(response.ok
+        ? label + " returned an invalid response. Try again later."
+        : label + " is unavailable (HTTP " + response.status + "). Try again later.");
+    }
+    if (!response.ok)
+      throw Error(typeof data?.error === "string" && data.error.trim()
+        ? data.error
+        : label + " is unavailable (HTTP " + response.status + "). Try again later.");
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw Error(label + " returned an invalid response. Try again later.");
+    return data;
+  }
+  function validateNavigationData(data, product) {
+    const source = data?.source;
+    if (!source || !["url", "cycle", "validFrom", "validUntil"].every(key =>
+      typeof source[key] === "string" && source[key].trim()))
+      throw Error("FAA navigation response is missing edition information. Try again later.");
+    if (product === "point" && (!data.point?.id || !Number.isFinite(data.point.lat) || !Number.isFinite(data.point.lon)))
+      throw Error("FAA navigation response is missing waypoint coordinates.");
+    if (product === "airway" && !Array.isArray(data.legs))
+      throw Error("FAA navigation response is missing airway legs.");
+    if (product === "procedures" && !Array.isArray(data.procedures))
+      throw Error("FAA navigation response is missing procedure segments.");
+    return data;
+  }
   async function request(product, ident) {
     const at =
         typeof document === "object"
@@ -78,8 +109,7 @@
                 (at ? "&at=" + encodeURIComponent(at + "Z") : ""),
               { signal: AbortSignal.timeout(55000) },
             );
-            data = await r.json();
-            if (!r.ok) throw Error(data.error || "FAA navigation unavailable.");
+            data = validateNavigationData(await readJsonResponse(r, "FAA navigation"), product);
             if (responseCache.size >= 300) responseCache.delete(responseCache.keys().next().value);
             responseCache.set(key, { data, at: Date.now() });
             return data;
@@ -89,6 +119,7 @@
         data = await pending;
       }
     }
+    validateNavigationData(data, product);
     snapshot.requests[key] = data;
     if (!snapshot.sources.some((s) => s.url === data.source.url))
       snapshot.sources.push(data.source);
@@ -161,7 +192,27 @@
       legs = document.getElementById("rpProcedureLegs");
     let groups = [],
       source = null,
+      selected = null,
+      procedureRevision = 0,
+      lastDefaultAirport = "";
+    const insert = document.getElementById("rpInsertProcedureSegment");
+    function clearProcedure() {
+      groups = [];
+      source = null;
       selected = null;
+      if(select.options.length !== 1 || select.options[0].value !== "")
+        select.replaceChildren(new Option("Select procedure segment", ""));
+      if(legs.childNodes.length) legs.replaceChildren();
+      insert.disabled = true;
+    }
+    function invalidateProcedure(message) {
+      procedureRevision++;
+      clearProcedure();
+      status.textContent = message;
+    }
+    airport.addEventListener("input", () => invalidateProcedure("Airport changed. Load current FAA procedure segments."));
+    document.addEventListener("pilotdesk:route-invalidated", () =>
+      invalidateProcedure("Route results are not current. Rebuild the route and reload procedure segments."));
     document.addEventListener("pilotdesk:route-built", () => {
       status.textContent =
         snapshot.sources
@@ -193,16 +244,19 @@
             )
             .join("; ") +
           ". Verify all chart restrictions.";
-      airport.value =
-        window.PilotDeskRoutePlanner?.getPoints().at(-1)?.id || "";
+      // An automatic rebuild must not overwrite a separately chosen procedure airport.
+      const nextAirport = window.PilotDeskRoutePlanner?.getPoints().at(-1)?.id || "";
+      if (!airport.value.trim() || airport.value.trim().toUpperCase() === lastDefaultAirport)
+        airport.value = nextAirport;
+      lastDefaultAirport = nextAirport;
     });
     document.getElementById("rpLoadProcedureSegments").onclick = async () => {
+      const revision = ++procedureRevision, ident = airport.value.trim().toUpperCase();
+      clearProcedure();
       status.textContent = "Loading FAA procedure segments…";
       try {
-        const data = await request(
-          "procedures",
-          airport.value.trim().toUpperCase(),
-        );
+        const data = await request("procedures", ident);
+        if (revision !== procedureRevision || ident !== airport.value.trim().toUpperCase()) return;
         groups = data.procedures;
         source = data.source;
         select.replaceChildren(
@@ -220,10 +274,13 @@
         selected = null;
         document.getElementById("rpInsertProcedureSegment").disabled = true;
       } catch (e) {
+        if (revision !== procedureRevision) return;
+        clearProcedure();
         status.textContent = e.message;
       }
     };
     select.onchange = () => {
+      insert.disabled = true;
       selected = groups[+select.value];
       if (select.value === "") selected = null;
       legs.replaceChildren();
@@ -316,6 +373,7 @@
     expand,
     resolve,
     request,
+    readJsonResponse,
     tokens,
     getSnapshot: () => JSON.parse(JSON.stringify(snapshot)),
   };

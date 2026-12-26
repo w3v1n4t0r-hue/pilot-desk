@@ -12,7 +12,7 @@ const origin='https://pd.test';
 const stations={KGFK:{id:'KGFK',lat:47.9493,lon:-97.1761},KFAR:{id:'KFAR',lat:46.9207,lon:-96.8158}};
 const now=Date.now();
 try{
- for(const width of [390,1366]){
+ for(const width of [320,390,1366]){
   const context=await browser.newContext({viewport:{width,height:880},reducedMotion:'reduce',serviceWorkers:'block'});
   let allowAccount=false,weatherReads=0,weatherStage=0;
   const authModule=()=>`export async function getPilotDeskClient(){return {auth:{getSession:async()=>({data:{session:${allowAccount?'{"user":{},"access_token":"fixture"}':'null'}}}),onAuthStateChange:()=>({})}}}`;
@@ -68,9 +68,32 @@ try{
   await page.locator('#rpCanvasView').selectOption('navlog');
   assert.match(await page.locator('.rp-leg-row').first().innerText(),/KGFK.*KFAR/s);
   await page.getByRole('button',{name:'Close planning tool'}).click();
-  await page.locator('#rpSaveFlight').click();
+  // Stall only the eligibility lookup. Exercise the actual Save button and
+  // dispatch another click while the first async handler is still in flight.
+  await page.evaluate(()=>{
+   let release;
+   const decision=new Promise(resolve=>{release=resolve});
+   window.pdSaveFixture={checks:0,release};
+   window.PilotDeskProAccess.canCreate=()=>{window.pdSaveFixture.checks++;return decision};
+  });
+  const save=page.locator('#rpSaveFlight');
+  await save.click();
+  await page.waitForFunction(()=>window.pdSaveFixture.checks>0);
+  const disabledWhilePending=await save.isDisabled();
+  await save.dispatchEvent('click');
+  const eligibilityChecks=await page.evaluate(()=>{
+   const {checks,release}=window.pdSaveFixture;release(true);return checks;
+  });
   await page.locator('#rpStatus').getByText('Flight saved on this device.').waitFor();
   const id=new URL(page.url()).searchParams.get('flight');assert.ok(id);
+  const count=await page.evaluate(()=>window.PilotDeskFlights.list().length);
+  assert.equal(count,1,'Repeated clicks during plan lookup must create exactly one flight');
+  assert.equal(eligibilityChecks,1,'Only one plan lookup may start for a pending save');
+  assert.equal(disabledWhilePending,true,'Save button must show that the pending action cannot repeat');
+  assert.equal(await save.isEnabled(),true,'Save button must recover after completion');
+  await save.click();
+  assert.equal(new URL(page.url()).searchParams.get('flight'),id,'A subsequent save updates the same flight');
+  assert.equal(await page.evaluate(()=>window.PilotDeskFlights.list().length),1);
   await go('/flights.html');
   const card=page.locator('.pd-saved-flight-card').filter({hasText:'KGFK to KFAR'});
   assert.equal(await card.count(),1);
@@ -83,20 +106,22 @@ try{
   await card.getByRole('link',{name:'Free brief',exact:true}).click();
   await page.getByRole('heading',{name:'KGFK to KFAR',exact:true}).waitFor();
   assert(weatherReads>=reads+2,'Reopened brief requests both endpoint observations');
-  assert.match(await page.locator('#briefContent').innerText(),/Fuel burn\s+0\.0 GPH/);
+  // The streamlined brief hides some summary and raw-report details.
+  await page.locator('.pd-brief-item').filter({hasText:'Fuel burn'}).getByText('0.0 GPH',{exact:true}).waitFor({state:'attached'});
+  assert.equal(await page.locator('#briefContent table tbody tr').first().locator('td').nth(6).innerText(),'0.0');
   assert.match(await page.locator('#briefContent').innerText(),/Observed .* UTC/);
   assert.match(await page.locator('#briefContent').innerText(),/U\.S\. Aviation Weather Center/);
   weatherStage=1;await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('Older observation; verify current conditions.',{exact:false}).waitFor();
-  assert.match(await page.locator('#briefContent').innerText(),/KFAR TEST REPORT 1/);
+  await page.locator('.pd-raw-report').getByText('KFAR TEST REPORT 1',{exact:true}).waitFor({state:'attached'});
   weatherStage=2;await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('Flight brief generated with incomplete endpoint weather.').waitFor();
-  assert.match(await page.locator('#briefContent').innerText(),/No current METAR returned/);
+  await page.locator('.pd-raw-report').getByText('No current METAR returned.',{exact:true}).waitFor({state:'attached'});
   await go('/flight-brief.html?id=missing-flight');
   await page.getByRole('heading',{name:'Saved flight not found on this device.'}).waitFor();
   assert(!/KGFK to KFAR/.test(await page.locator('#briefContent').innerText()),'Unknown ID must never display a different flight');
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(`PASS ${width}px: calculator gate/return, crosswind result, route + navlog, save and reopen, fresh/stale/missing weather, and missing flight ID.`);
+  console.log(`PASS ${width}px: calculator gate/return, crosswind result, route + navlog, delayed save deduplication and reopen, fresh/stale/missing weather, and missing flight ID.`);
  }
 }finally{await browser.close()}

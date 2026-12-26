@@ -289,3 +289,14 @@ try {
 console.log(
   "FAA tile proxy checks passed: allowed source bounds, binary image signatures, misleading upstream MIME and non-image rejection.",
 );
+
+// Provider errors can be HTML (including Cloudflare plan-limit pages).
+// Never expose raw JSON parser errors or treat an invalid 200 as current data.
+await assert.rejects(R.readJsonResponse(new Response('<html>Error 1027</html>',{status:429}),'FAA navigation'),/FAA navigation is temporarily rate-limited \(HTTP 429\)/);
+await assert.rejects(R.readJsonResponse(new Response('<html>Unavailable</html>',{status:503}),'FAA navigation'),/FAA navigation is unavailable \(HTTP 503\)/);
+await assert.rejects(R.readJsonResponse(new Response('<html>Unexpected</html>',{status:200}),'FAA navigation'),/invalid response/);
+await assert.rejects(R.readJsonResponse(Response.json({error:'Identifier is ambiguous.'},{status:409}),'FAA navigation'),/Identifier is ambiguous/);
+await assert.rejects(R.readJsonResponse(Response.json(null),'FAA navigation'),/invalid response/);
+await assert.rejects(R.readJsonResponse(Response.json([]),'FAA navigation'),/invalid response/);
+assert.deepEqual(await R.readJsonResponse(Response.json({ok:true}),'FAA navigation'),{ok:true});
+console.log('Route response decoding: 429/503 HTML, malformed 200, JSON errors and success passed.');

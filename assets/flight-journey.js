@@ -45,6 +45,9 @@ function stateFor(f,key){
  const p=progress(f),parts=routeParts(f);
  if(key==='aircraft')return Boolean(f?.aircraftId);
  if(key==='route')return parts.length>=2;
+ // The brief can finish before this optional script loads. The saved review
+ // timestamp remains authoritative even when we missed the briefready event.
+ if(key==='review')return Boolean(f?.lastReviewedAt||p.review);
  return Boolean(p[key]);
 }
 function render(){

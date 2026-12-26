@@ -1,4 +1,6 @@
-import { chromium } from 'playwright';
+import {createRequire} from 'node:module';
+import {waitForNavigationAnimations} from './navigation-animation-settle.mjs';
+const {chromium}=createRequire(import.meta.url)(process.env.PILOTDESK_PLAYWRIGHT||'playwright');
 
 const base=(process.env.PILOTDESK_BASE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
 const baseOrigin=new URL(base).origin;
@@ -77,7 +79,7 @@ try{
           await page.waitForFunction(()=>document.documentElement.classList.contains('pd-ready'),undefined,{timeout:15000});
           await page.locator('header.topbar [data-menu]').click();
           await page.waitForFunction(()=>document.querySelector('header.topbar nav.pd-main-nav')?.classList.contains('open'),{timeout:5000});
-          await page.locator('header.topbar nav.pd-main-nav').evaluate(nav=>Promise.all(nav.getAnimations().map(animation=>animation.finished)));
+          await waitForNavigationAnimations(page.locator('header.topbar nav.pd-main-nav'));
           const opened=await page.evaluate(()=>{
             const nav=document.querySelector('header.topbar nav.pd-main-nav');
             const menu=document.querySelector('header.topbar [data-menu]');

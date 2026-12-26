@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {sharedShell} from '../scripts/shared-shell.mjs';
+import {waitForNavigationAnimations} from './navigation-animation-settle.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PILOTDESK_PLAYWRIGHT||'playwright');
 const root=path.resolve(process.env.PILOTDESK_TEST_ROOT||'dist');
@@ -45,7 +46,7 @@ try{
     assert(await page.locator('.pd-search-toggle').evaluate(button=>{const r=button.getBoundingClientRect(),h=button.closest('header').getBoundingClientRect();return r.top>=h.top&&r.bottom<=h.bottom&&r.right<=innerWidth}),'Search control stays inside the header row');
     await page.getByRole('button',{name:'Open navigation',exact:true}).click();
     await page.getByRole('button',{name:'Plan',exact:true}).click();
-    await page.locator('#pdMainNav').evaluate(nav=>Promise.all(nav.getAnimations().map(a=>a.finished)));
+    await waitForNavigationAnimations(page.locator('#pdMainNav'));
     const layout=await page.locator('#pdMainNav').evaluate(nav=>{
      const r=nav.getBoundingClientRect(),h=document.querySelector('header.topbar').getBoundingClientRect();
      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,headerBottom:h.bottom,width:innerWidth,height:innerHeight,background:getComputedStyle(nav).backgroundColor};
@@ -84,7 +85,7 @@ try{
  await page.locator('header.topbar').evaluate(header=>{header.style.setProperty('height','120px','important');header.style.setProperty('min-height','120px','important')});
  await page.getByRole('button',{name:'Open navigation',exact:true}).click();
  await page.getByRole('button',{name:'Plan',exact:true}).click();
- await page.locator('#pdMainNav').evaluate(nav=>Promise.all(nav.getAnimations().map(animation=>animation.finished)));
+ await waitForNavigationAnimations(page.locator('#pdMainNav'));
  assert(await page.locator('#pdMainNav').evaluate(nav=>nav.getBoundingClientRect().bottom<=innerHeight),'Expanded drawer fits below a taller header');
  await page.route(/\/assets\/(?:navigation-search|search-intelligence)(?:\.[\da-f]+)?\.js$/,async route=>{
   await new Promise(resolve=>setTimeout(resolve,1600));

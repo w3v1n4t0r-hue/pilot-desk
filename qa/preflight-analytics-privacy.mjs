@@ -8,7 +8,7 @@ const sent = [];
 let now = 1000;
 const window = {
   __pdTrackQueue: [[event, legacyPayload]],
-  va: (command, payload) => { if (command === 'event') sent.push(payload); }
+  va: () => { throw Error('Retired Vercel collector must not be used'); }
 };
 
 vm.runInNewContext(readFileSync('assets/analytics.js', 'utf8'), {
@@ -16,7 +16,8 @@ vm.runInNewContext(readFileSync('assets/analytics.js', 'utf8'), {
   Date: class extends Date { static now() { return now; } },
   document: { querySelector: () => ({}), addEventListener() {} },
   location: { pathname: '/preflight-brief.html' },
-  addEventListener() {}
+  addEventListener() {},
+  fetch: async (url, options) => { assert.equal(url,'/api/analytics');assert.equal(options.referrerPolicy,'origin');sent.push(JSON.parse(options.body));return {status:204}; }
 });
 
 assert.equal(sent.length, 1, 'Queued completion still reaches analytics');

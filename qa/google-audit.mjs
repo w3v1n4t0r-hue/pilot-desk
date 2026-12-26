@@ -47,6 +47,17 @@ const formulaReference=read('guides/pilot-math-formulas.html');
 if(!/<meta\s+name="robots"\s+content="index,follow/i.test(formulaReference)||!formulaReference.includes('Technical sources'))fail('comprehensive pilot math reference should remain the indexed formula resource');
 const hydro=read('guides/hydroplaning-speed.html');
 if(!hydro.includes('8.6 × √(main-tire pressure in PSI)')||!hydro.includes('documentID/1042093')||!hydro.includes('viscous hydroplaning')||!hydro.includes('51.6 knots'))fail('hydroplaning guide is missing sourced FAA method or limits');
+for(const root of ['', ...(fs.existsSync('dist/guides/hydroplaning-speed.html')?['dist/']:[])]){
+  const page=read(root+'guides/hydroplaning-speed.html');
+  const main=page.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0]||'';
+  const firstSection=main.split(/<h2\b/i)[0];
+  const formula=firstSection.indexOf('8.6 × √(main-tire pressure in PSI)');
+  const caution=firstSection.indexOf('not a safe-speed threshold');
+  const handoff=firstSection.indexOf('href="/calculators/hydroplaning/"');
+  if(formula<0||caution<=formula||handoff<=caution)fail(root+'hydroplaning guide must expose the formula, safety caveat, then calculator before the first subsection');
+  if(!page.includes('Hydroplaning Speed Formula: 8.6 × √PSI Explained')||!page.includes('24 and 36 PSI examples')||!page.includes('10_afh_ch9.pdf#page=37'))fail(root+'hydroplaning guide missing direct answer metadata or exact handbook reference');
+  if(!page.includes('rel="canonical" href="https://www.pilot-desk.com/guides/hydroplaning-speed.html"')||!page.includes('content="index,follow'))fail(root+'hydroplaning guide canonical/indexability changed');
+}
 const hydroCalc=read('calculators/hydroplaning/index.html');
 if(!site.includes("v=8.6*Math.sqrt(p)")||!hydroCalc.includes('8.6 × √(main-tire pressure in PSI)')||!hydroCalc.includes('51.6 knots')||!hydroCalc.includes('10_afh_ch9.pdf'))fail('hydroplaning calculator must use and source the FAA 8.6 × √PSI estimate');
 const climb=read('guides/vx-vy-altitude.html');

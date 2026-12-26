@@ -9,7 +9,7 @@ const fixture={js:process.env.PILOTDESK_LEAFLET_JS,css:process.env.PILOTDESK_LEA
 assert(fixture.js&&fixture.css,'Provide Leaflet fixture paths');
 const draft=JSON.stringify({values:{rpRoute:'OLD-A,40,-90 OLD-B,40.5,-90',rpTas:'95'},savedAt:12345});
 const procedure={station:'QA01',name:'Earlier route fixture',type:'APD',pdfUrl:'https://example.invalid/chart.pdf'};
-const existing={procedures:[procedure],id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234};
+const existing={procedures:[procedure],id:'existing',route:'OLD-A,40,-90 OLD-B,40.5,-90',name:'Existing sample',createdAt:1234,tas:95,burn:8,windDir:0,windSpeed:0,variation:0};
 const lesson='/training/cross-country-navlog.html';
 const planner='/route-planner.html?lesson=xc-navlog';
 const origin='https://pd.test';
@@ -17,12 +17,20 @@ const browser=await chromium.launch({headless:true,...(process.env.PILOTDESK_BRO
 try{
  for(const width of [390,1366]){
   const context=await browser.newContext({viewport:{width,height:880},serviceWorkers:'block',reducedMotion:'reduce'});
-  const flightRequests=[],telemetryLeaks=[],errors=[];
+  const flightRequests=[],telemetryLeaks=[],errors=[],previewRequests=[];
+  let analyticsRequests=0;
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url());
-   if((u.pathname.startsWith('/_vercel/')||/vercel-insights/.test(u.hostname))&&/PRACTICE-NORTH|OLD-A/i.test(u.href+(route.request().postData()||'')))telemetryLeaks.push(u.pathname);
+   if(u.pathname.startsWith('/_vercel/')||/vercel-insights/.test(u.hostname))telemetryLeaks.push('retired collector');
+   if(u.origin===origin&&u.pathname==='/api/analytics'){
+    analyticsRequests++;
+    const headers=await route.request().allHeaders(),body=route.request().postData()||'';
+    if(headers.origin!==origin||headers.referer!==origin+'/'||u.search||/PRACTICE-NORTH|OLD-A|fixture.pdf/i.test(body))telemetryLeaks.push('unredacted or invalid analytics request');
+    return route.fulfill({status:204});
+   }
    if(u.hostname==='unpkg.com'&&u.pathname.includes('/leaflet@1.9.4/dist/'))return route.fulfill({path:fixture[u.pathname.endsWith('.js')?'js':'css']});
    if(u.hostname!=='pd.test')return route.abort();
+   if(u.pathname==='/assets/social-cross-country-navlog.png')previewRequests.push(u.pathname);
    if(/^\/api\/(weather|navdata|procedures|winds-aloft)$/.test(u.pathname))flightRequests.push(u.pathname+u.search);
    if(u.pathname.startsWith('/api/'))return route.fulfill({status:503,json:{error:'No live aviation data in this test'}});
    const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
@@ -62,6 +70,20 @@ try{
   assert.equal(new URL(page.url()).pathname,lesson);
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.pilot-desk.com'+lesson);
   assert.equal(await page.locator('main h1').textContent(),'Cross-country navlog practice');
+  // Social crawlers can fetch the image, but visiting the lesson must not fetch it.
+  const share=await page.locator('head').evaluate(head=>{
+   const content=property=>head.querySelector('meta[property="'+property+'"]')?.content;
+   return {url:content('og:url'),image:content('og:image'),size:[Number(content('og:image:width')),Number(content('og:image:height'))]};
+  });
+  assert.equal(share.url,'https://www.pilot-desk.com'+lesson);
+  assert.equal(share.image,'https://www.pilot-desk.com/assets/social-cross-country-navlog.png','Lesson needs its own canonical share preview');
+  assert.deepEqual(previewRequests,[],'Worksheet visitors need not download the social card');
+  const actual=await page.evaluate(async imagePath=>{
+   const image=new Image();image.src=imagePath;await image.decode();
+   return [image.naturalWidth,image.naturalHeight];
+  },new URL(share.image).pathname);
+  assert.deepEqual(actual,[1200,630],'Built public image must decode at the intended dimensions');
+  assert.deepEqual(share.size,actual,'Social metadata must match the served image');
   const worked=page.locator('details').filter({hasText:'Check the worked example'});
   assert.equal(await worked.evaluate(e=>e.open),false);
   await worked.locator('summary').press('Enter');
@@ -134,9 +156,19 @@ try{
   await practiceBrief.getByRole('link',{name:'Reopen practice navlog'}).click();
   await page.waitForFunction(()=>window.pdNavlogResult?.legs?.length===2);
   assert.match(await label.textContent(),/Contains fictional practice waypoints/);
+  // Guest practice cannot become the latest real route. This fixture had an
+  // unsaved regular draft but no built regular route, so the generic brief is empty.
   await go('/flight-brief.html');
+  await page.getByRole('heading',{name:'No flight selected'}).waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pd-route-last')),null);
+  assert.deepEqual(flightRequests,[]);
+  // Older devices may already have a fictional route in the legacy result key.
+  // Preserve the defensive practice-only brief for that stored data.
+  await page.evaluate(()=>localStorage.setItem('pd-route-last',JSON.stringify({route:'PRACTICE-NORTH,47.5,-98 PRACTICE-SOUTH,46.5,-98'})));
+  await page.reload({waitUntil:'domcontentloaded'});
   await practiceBrief.waitFor({state:'visible'});
   assert.equal(await practiceBrief.getByRole('link').getAttribute('href'),'/route-planner.html');
+  await page.evaluate(()=>localStorage.removeItem('pd-route-last'));
   await go('/flight-brief.html?route='+encodeURIComponent('REAL-MANUAL,39,-90 practice-mid,47,-98'));
   await practiceBrief.waitFor({state:'visible'});
   assert.equal(await practiceBrief.getByRole('link').getAttribute('href'),lesson);
@@ -148,6 +180,7 @@ try{
   assert.match(await page.locator('#rpRoutePack').textContent(),/Earlier route fixture/);
   assert.equal(await page.locator('#rpClearPack').isDisabled(),false);
   assert.deepEqual(flightRequests,[],'Saved fictional waypoints must stay local during reopening');
+  assert(analyticsRequests>0,'The journey must exercise the current analytics transport');
   assert.deepEqual(telemetryLeaks,[],'No worksheet or pre-existing draft values in analytics requests');
   assert.deepEqual(errors,[]);
   await context.close();

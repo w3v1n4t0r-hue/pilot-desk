@@ -45,6 +45,32 @@ for(const file of ['guides/accelerated-stall-load-factor.html','guides/weight-ba
  check(read(file).includes('/assets/page-share.js'),file+': high-impression guide must load page sharing directly');
 }
 
+const lessonPath='training/cross-country-navlog.html';
+const lessonUrl='https://www.pilot-desk.com/'+lessonPath;
+const cardPath='assets/social-cross-country-navlog.png';
+const cardUrl='https://www.pilot-desk.com/'+cardPath;
+for(const root of ['', ...(fs.existsSync('dist/'+lessonPath)?['dist/']:[])]){
+ const lesson=read(root+lessonPath);
+ for(const tag of [
+  'rel="canonical" href="'+lessonUrl+'"',
+  'property="og:url" content="'+lessonUrl+'"',
+  'property="og:image" content="'+cardUrl+'"',
+  'property="og:image:type" content="image/png"',
+  'property="og:image:width" content="1200"',
+  'property="og:image:height" content="630"',
+  'property="og:image:alt" content=',
+  'name="twitter:card" content="summary_large_image"'
+ ]) check(lesson.includes(tag),root+lessonPath+': missing '+tag);
+ const file=root+cardPath;
+ check(fs.existsSync(file),file+': missing public preview image');
+ if(fs.existsSync(file)){
+  const png=fs.readFileSync(file);
+  check(png.length>24&&png.subarray(0,8).toString('hex')==='89504e470d0a1a0a'
+   &&png.readUInt32BE(16)===1200&&png.readUInt32BE(20)===630&&png.length<200_000,
+   file+': expected a lightweight 1200×630 PNG');
+ }
+}
+
 if(failures.length){
  console.error('Organic sharing checks failed with '+failures.length+' issue(s):');
  failures.forEach(x=>console.error(' - '+x));

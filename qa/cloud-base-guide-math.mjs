@@ -28,11 +28,11 @@ for(const html of [guide,built]){
  assert.match(html,/data-pd-cloud-base-calculator="1" href="\/calculators\/cloud-base\//);
  const articles=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>JSON.parse(m[1])).filter(d=>d['@type']==='Article');
  assert.ok(articles.length);
- for(const a of articles)assert.equal(a.dateModified,'2026-12-25');
+ for(const a of articles)assert.equal(a.dateModified,'2026-12-26');
 }
 for(const f of ['sitemap.xml','sitemap-core.xml']){
  const xml=fs.readFileSync(f,'utf8');
- assert.match(xml,/<loc>https:\/\/www\.pilot-desk\.com\/guides\/cloud-base-estimate\.html<\/loc><lastmod>2026-12-25<\/lastmod>/);
+ assert.match(xml,/<loc>https:\/\/www\.pilot-desk\.com\/guides\/cloud-base-estimate\.html<\/loc><lastmod>2026-12-26<\/lastmod>/);
 }
-assert.match(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8'),/<loc>https:\/\/www\.pilot-desk\.com\/guides\/cloud-base-estimate\.html<\/loc><lastmod>2026-12-25<\/lastmod>/);
+assert.match(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8'),/<loc>https:\/\/www\.pilot-desk\.com\/guides\/cloud-base-estimate\.html<\/loc><lastmod>2026-12-26<\/lastmod>/);
 console.log('Cloud-base guide QA: five valid unit cases, two invalid inputs, exact calculator convention, safety, sources, handoff and revision metadata pass.');

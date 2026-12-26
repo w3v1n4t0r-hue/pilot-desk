@@ -23,3 +23,8 @@
   .pd-proc-result,.pd-proc-filterbar button{transition:background 140ms ease,border-color 140ms ease,transform 140ms var(--pd-ease)}
   .pd-proc-result:hover{transform:translateX(2px)}
 }
+
+/* Component button display rules must not override the viewer's hidden state. */
+#procOpenSource[hidden],#procAttachSelected[hidden],#procViewer[hidden],#procViewerEmpty[hidden]{
+  display:none!important;
+}

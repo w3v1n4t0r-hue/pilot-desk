@@ -37,3 +37,6 @@ try{
  }
  console.log('PASS aircraft save, reload and edit remain responsive at mobile and desktop widths.');
 }finally{await browser.close();clearTimeout(deadline)}
+
+// Keep save races covered by the existing aircraft browser CI entry point.
+await import('./aircraft-save-reliability-browser.mjs');

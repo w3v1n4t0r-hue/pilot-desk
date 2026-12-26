@@ -75,16 +75,16 @@ function setRow(slot,weight,arm){
   if(!prepareSplit(slot))return;
   const r=getOrCreate(slot);if(!r)return;
   syncing=true;
-  if(weight!==''){r.dep.value=weight;if(mirror.checked)r.ldg.value=weight}
-  if(arm!=='')r.arm.value=arm;
+  r.dep.value=weight;if(mirror.checked)r.ldg.value=weight;
+  r.arm.value=arm;
   dispatch(r.dep);if(mirror.checked)dispatch(r.ldg);dispatch(r.arm);
   syncing=false;
 }
 function setBEW(){
   let r=findExact('Basic Empty Weight')||createRow('Basic Empty Weight');if(!r)return;
   syncing=true;
-  if(bewW.value!==''){r.dep.value=bewW.value;r.ldg.value=bewW.value}
-  if(bewA.value!=='')r.arm.value=bewA.value;
+  r.dep.value=bewW.value;r.ldg.value=bewW.value;
+  r.arm.value=bewA.value;
   dispatch(r.dep);dispatch(r.ldg);dispatch(r.arm);syncing=false;
 }
 function slotCard(slot){
@@ -113,6 +113,7 @@ layoutSel.addEventListener('change',()=>{localStorage.setItem('pd-wb-cabin-layou
 mirror.addEventListener('change',()=>localStorage.setItem('pd-wb-cabin-mirror',mirror.checked?'1':'0'));
 qs('#wbCabinRefresh')?.addEventListener('click',refresh);
 qs('#wbRows').addEventListener('input',()=>{if(!syncing)requestAnimationFrame(refresh)});
+document.addEventListener('pilotdesk:wb-rows-rendered',()=>{if(!syncing)requestAnimationFrame(refresh)});
 const savedLayout=localStorage.getItem('pd-wb-cabin-layout');if(savedLayout&&templates[savedLayout])layoutSel.value=savedLayout;
 mirror.checked=localStorage.getItem('pd-wb-cabin-mirror')!=='0';
 setTimeout(refresh,0);

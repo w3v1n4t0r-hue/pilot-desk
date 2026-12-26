@@ -25,6 +25,9 @@ on:
       - 'assets/aircraft-v2.js'
       - 'assets/aircraft-training.js'
       - 'qa/aircraft-profile-browser.mjs'
+      - 'assets/weight-balance.js'
+      - 'assets/wb-cabin.js'
+      - 'qa/wb-profile-completeness-browser.mjs'
       - 'assets/flights.js'
       - 'assets/global-nav.js'
       - 'src/data/nav-first-click.mjs'
@@ -36,6 +39,9 @@ on:
       - 'assets/airport-*.mjs'
       - 'data/airports/**'
       - 'qa/airport-panel-browser.mjs'
+      - 'airport.html'
+      - 'assets/airport.js'
+      - 'qa/airport-workspace-race-browser.mjs'
       - 'qa/tool-startup-browser.mjs'
       - 'for-flight-schools.html'
       - 'for-cfis.html'
@@ -84,6 +90,7 @@ jobs:
         run: |
           node qa/navigation-overlap-browser.mjs
           node qa/aircraft-profile-browser.mjs
+          node qa/wb-profile-completeness-browser.mjs
       - name: Check desktop and mobile tasks
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/pilotdesk-preview.log 2>&1 &
@@ -93,6 +100,7 @@ jobs:
       - name: Check airport, study, and saved-flight journeys
         run: |
           node qa/airport-panel-browser.mjs
+          node qa/airport-workspace-race-browser.mjs
           node qa/visual-priority-browser.mjs
           node qa/saved-flight-journey-browser.mjs
           node qa/cross-country-navlog-browser.mjs

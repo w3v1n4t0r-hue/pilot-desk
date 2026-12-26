@@ -7,9 +7,11 @@ import test from 'node:test';
 function functions(file, names) {
   const lines = fs.readFileSync(new URL(`../assets/${file}`, import.meta.url), 'utf8').split(/\r?\n/);
   return names.map(name => {
-    const line = lines.find(line => line.startsWith(`function ${name}(`));
-    assert.ok(line, `Missing function ${name}`);
-    return line;
+    const start = lines.findIndex(line => line.startsWith(`function ${name}(`));
+    assert.ok(start>=0,`Missing function ${name}`);
+    if(lines[start].endsWith('}'))return lines[start];
+    const end=lines.findIndex((line,i)=>i>start&&line==='}');
+    assert.ok(end>start,`Missing function end ${name}`);return lines.slice(start,end+1).join('\n');
   }).join('\n');
 }
 function run(context, source) { return vm.runInContext(source, context); }
@@ -19,7 +21,7 @@ function wb() {
     scenarioName: {}, profileSelect: {}, KEY_SCEN: 'scenarios',
     qs: s => s === '#wbScenarioDialog' ? {close() {}} : hint, calculate() {}, toast() {}};
   vm.createContext(c);
-  run(c, functions('weight-balance.js', ['readDOM', 'parseEnvelope', 'openScenario', 'pointInPolygon', 'envelopeState']));
+  run(c, functions('weight-balance.js', ['readDOM', 'validateEnvelope', 'parseEnvelope', 'ensureSavedProfileBasics', 'openScenario', 'pointInPolygon', 'envelopeState']));
   return {c, hint};
 }
 
@@ -84,4 +86,29 @@ test('W&B opening a saved scenario renders saved weights before any DOM read or 
   assert.equal(c.rows[0].ldg, '120');
   assert.equal(c.autosaved[0].dep, '240');
   assert.equal(fields.find(f => f.dataset.k === 'dep').value, '240');
+});
+
+test('W&B accepts a simple concave boundary and optional explicit closure, rejects invalid geometry',()=>{
+  const {c,hint}=wb();
+  const valid='35,1500\n35,2400\n40,2400\n40,2000\n47,2000\n47,1500';
+  for(const text of [valid,valid+'\n35,1500',valid.split('\n').reverse().join('\n'),'35,1500\n35,2000\n35,2400\n47,2400\n47,1500']){
+    c.envelopeInput.value=text;run(c,'parseEnvelope(false)');
+    assert.ok(c.envelope.length>=3,text);
+  }
+  for(const text of [
+    '80,1200\n80,1200\n80,1200', // repeated point
+    '30,1000\n40,1200\n50,1400', // collinear
+    '30,1000\n50,1500\n30,1500\n50,1000', // self-crossing
+    '30,1000\n50,1000\n40,1000\n50,1500\n30,1500', // backtrack
+    '30,1000\n50,1000\n50,1500\n30,1500\n50,1000', // repeated vertex
+    '30,1000\n50,1000\n50,1500\n40,1000\n30,1500', // touches non-adjacent edge
+    '30,0\n50,1000\n50,1500', // nonpositive weight
+    '30,1000\n10001,1000\n50,1500'
+  ]){
+    c.envelopeInput.value=text;run(c,'parseEnvelope(false)');
+    assert.equal(c.envelope.length,0,text);assert.match(hint.textContent,/not applied/i);
+    c.status={dataset:{}};run(c,'envelopeState({ok:true,cg:80,W:1200},status)');
+    assert.equal(c.status.textContent,'Unable to evaluate entered envelope');
+    assert.notEqual(c.status.dataset.state,'inside');
+  }
 });

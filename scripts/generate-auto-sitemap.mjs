@@ -91,6 +91,19 @@ const staticNames = [
   AUTO_NAME
 ].filter(name => fs.existsSync(path.join(DIST, name)));
 
+// The canonical sitemap is the maintained source of page modification dates.
+// The older thematic maps are discovery groupings; their fixed dates can
+// contradict the canonical dates. lastmod is optional. Strip only the date
+// metadata from published thematic copies, retaining every URL and other tag.
+// Do not infer modification dates from the build time or change source files.
+for (const name of staticNames) {
+  if (name === 'sitemap.xml' || name === AUTO_NAME) continue;
+  const filename = path.join(DIST, name);
+  const xml = fs.readFileSync(filename, 'utf8');
+  const discoveryXml = xml.replace(/<lastmod\b[^>]*>[\s\S]*?<\/lastmod\s*>/gi, '');
+  if (discoveryXml !== xml) fs.writeFileSync(filename, discoveryXml);
+}
+
 const index = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

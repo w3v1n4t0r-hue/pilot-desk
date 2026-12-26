@@ -10,6 +10,7 @@ on:
       - 'robots.txt'
       - 'sitemap*.xml'
       - 'scripts/search-engine-health.py'
+      - 'qa/search-engine-health-tests.py'
       - 'scripts/submit-indexnow.py'
       - '.github/workflows/search-engine-health.yml'
       - '.github/workflows/indexnow-submit.yml'
@@ -23,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify local search-health fixtures
+        run: python3 qa/search-engine-health-tests.py
+
       - name: Verify search-engine discovery
         shell: bash
         run: |
@@ -32,6 +36,12 @@ jobs:
             echo "Search-engine health attempt $i/$attempts"
             if python scripts/search-engine-health.py; then
               exit 0
+            else
+              code=$?
+            fi
+            if [ "$code" -eq 2 ]; then
+              echo "Search-health sweep rate-limited; do not retry this run."
+              exit 2
             fi
             if [ "$i" -lt "$attempts" ]; then
               echo "Production may still be deploying; retrying in 30 seconds."

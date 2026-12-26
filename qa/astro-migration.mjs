@@ -36,3 +36,6 @@ if(fs.existsSync('dist/tools.html'))check(read('dist/tools.html').includes('data
 
 if(failures.length){console.error('Astro migration checks failed:\n- '+failures.join('\n- '));process.exit(1)}
 console.log('Astro migration checks passed: shared shell, navigation data, Vercel build output, and legacy-route passthrough verified.');
+
+// The deployed child sitemap groups must not emit stale competing dates.
+await import("./sitemap-lastmod-policy.mjs");

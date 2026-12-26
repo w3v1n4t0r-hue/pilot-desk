@@ -10,16 +10,20 @@ const targets=[
  ['calculators/rate-of-turn/index.html','Aircraft Turn Calculator | Rate, Radius &amp; Time | PilotDesk','Calculate coordinated turn rate, time for 360°, turn radius, and diameter from true airspeed and bank angle.'],
  ['calculators/three-degree-descent/index.html','3 Degree Descent Rate Calculator | FPM from Groundspeed | PilotDesk','Free 3 degree descent rate calculator.'],
  ['guides/pilot-math-formulas.html','Pilot Math Formulas: Aviation Formula Cheat Sheet | PilotDesk','Free pilot math formulas and aviation cheat sheet:'],
- ['guides/feathering-vs-windmilling-propeller.html','Windmilling vs Feathered Propeller: Drag Explained | PilotDesk','Why does a windmilling propeller create so much drag?'],
- ['guides/vmc-vs-vyse.html','VMC vs VYSE Explained: Red Line, Blue Line & Meaning | PilotDesk','What do VMC and VYSE mean?'],
+ ['guides/feathering-vs-windmilling-propeller.html','Windmilling vs Feathered Propeller: Drag Explained | PilotDesk','Windmilling uses airflow to turn the propeller, creating drag.'],
+ ['guides/vmc-vs-vyse.html','VMC vs VYSE: Red Line vs Blue Line Explained | PilotDesk','VMC is the red-line minimum control speed; VYSE is the blue-line best single-engine rate-of-climb speed.'],
  ['guides/accelerated-stall-load-factor.html','Accelerated Stall Speed: Bank Angle & Load Factor | PilotDesk','Learn accelerated stall speed, the √load-factor relationship'],
+ ['guides/metar-taf.html','How to Read a METAR &amp; TAF: Examples | PilotDesk','METAR describes observed airport weather; TAF forecasts airport weather.'],
  ['guides/weight-balance-envelope.html','Aircraft CG Envelope: Weight & Balance Limits Explained | PilotDesk','Learn how to read an aircraft CG envelope']
 ];
 
 for(const [file,title,descStart] of targets){
- const html=read(file);
- check(html.includes('<title>'+title+'</title>'),file+': CTR title missing');
- check(html.includes('content="'+descStart),file+': CTR description missing');
+ for(const actual of [file,...(fs.existsSync('dist/'+file)?['dist/'+file]:[])]){
+  const html=read(actual);
+  check(html.includes('<title>'+title+'</title>'),actual+': CTR title missing');
+  const description=html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1];
+  check(description?.startsWith(descStart),actual+': CTR description missing');
+ }
  const titleLen=title.length;
  check(titleLen>=40&&titleLen<=68,file+': title length outside intentional CTR range ('+titleLen+')');
 }

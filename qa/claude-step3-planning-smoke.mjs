@@ -15,6 +15,7 @@ const aircraft=read('assets/aircraft-v2.js');
 const airport=read('assets/airport.js');
 const procedures=read('assets/procedures.js');
 const brief=read('assets/flight-brief.js');
+const flightStore=read('assets/flight-store.js');
 const css=read('assets/planning-2026.css');
 const styles=read('assets/styles.css');
 const sw=read('sw.js');
@@ -52,7 +53,7 @@ check(route.includes('cache:\'no-store\''),'Route weather/nav data fetches are n
 check(pro.includes('pd-aircraft-active')&&pro.includes('rpAircraft'),'Aircraft profile does not feed planner');
 check(airport.includes('/route-planner.html?route='),'Airport page cannot hand an airport to the Route Planner');
 check(procedures.includes('pd-route-procedures'),'Procedure page is not tied to the route pack');
-check(brief.includes('pd-saved-flights')&&brief.includes('PilotDeskNavlog.plannedBuild')&&brief.includes('f.planning||{}')&&route.includes('N.plannedBuild'),'Flight Brief does not rebuild from saved flight/navlog data');
+check(flightStore.includes("key='pd-saved-flights'")&&flightStore.includes('PilotDeskFlights={list,')&&brief.includes('PilotDeskFlights?.list()')&&brief.includes('flights().find(x=>id&&x.id===id)')&&brief.includes('PilotDeskNavlog.plannedBuild')&&brief.includes('f.planning||{}')&&route.includes('N.plannedBuild'),'Flight Brief does not rebuild from saved flight/navlog data');
 check(aircraft.includes('/flights.html?aircraft='),'Aircraft profile cannot start a connected flight');
 
 // Step 3 visual contract.

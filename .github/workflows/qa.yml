@@ -28,6 +28,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Build Astro migration output
         run: npm run build
+      - name: Check production monitor classification
+        run: python3 qa/production-watch-tests.py
       - name: Check Astro migration
         run: node qa/astro-migration.mjs
       - name: Check JavaScript syntax
@@ -133,7 +135,10 @@ jobs:
       - name: Run Aircraft Profiles 2.0 checks
         run: node qa/aircraft-profiles-smoke.mjs
       - name: Run Saved Flights 2.0 checks
-        run: node qa/saved-flights-smoke.mjs
+        run: |
+          node qa/saved-flights-smoke.mjs
+          node qa/route-save-pending.mjs
+          node qa/planner-required-inputs.mjs
       - name: Run Weather Workflow 2.0 checks
         run: node qa/weather-workflow-smoke.mjs
       - name: Run PilotDesk v2 master checks
@@ -142,6 +147,8 @@ jobs:
         run: node qa/planner-lab-tests.mjs
       - name: Check chart tile resolution and bounds
         run: node qa/chart-tiles-tests.mjs
+      - name: Verify turn geometry guide and calculator
+        run: node qa/turn-guide-formula.mjs
       - name: Run chart symbol tests
         run: node qa/chart-symbols-tests.mjs
       - name: Verify chart distance and bearing tools
@@ -152,14 +159,22 @@ jobs:
         run: node qa/map-view-tests.mjs
       - name: Verify cloud backup conflict and failure handling
         run: node qa/cloud-backup-tests.mjs
+      - name: Verify analytics privacy and Cloudflare payload contract
+        run: |
+          node qa/analytics-url-redaction.mjs
+          node qa/preflight-analytics-privacy.mjs
       - name: Verify signup and reset requests
-        run: node qa/account-request-tests.mjs
+        run: |
+          node qa/account-request-tests.mjs
+          node qa/account-auth-flow-smoke.mjs
       - name: Run FAA routing, POH tables, and offline pack tests
         run: node qa/advanced-planning-tests.mjs
       - name: Run route performance and fuel tests
         run: node qa/route-performance-tests.mjs
       - name: Run calculator formula regression tests
         run: node qa/formula-tests.mjs
+      - name: Verify cloud-base guide units and source alignment
+        run: node qa/cloud-base-guide-math.mjs
       - name: Verify calculator animation geometry and release assets
         run: node qa/calculator-motion-tests.mjs
       - name: Check motion behavior and consolidated guide routes
@@ -185,7 +200,11 @@ jobs:
       - name: Run SEO hardening checks
         run: node qa/seo-hardening.mjs
       - name: Run full-site SEO audit
-        run: node qa/full-site-seo-audit.mjs
+        run: |
+          node qa/full-site-seo-audit.mjs
+          python3 qa/indexnow-payload-tests.py
+          python3 qa/indexnow-preflight-tests.py
+          node qa/sitemap-lastmod-policy.mjs
       - name: Run Run 6 regression checks
         run: node qa/run6-regression.mjs
       - name: Run SEO growth cluster checks
@@ -221,7 +240,9 @@ jobs:
       - name: Check airport symbol geometry and visibility
         run: node qa/airport-symbol-tests.mjs
       - name: Check coded procedure chart discontinuities
-        run: node qa/procedure-chart-tests.mjs
+        run: |
+          node qa/procedure-chart-tests.mjs
+          node qa/procedure-edition-tests.mjs
 
       - name: Verify METAR station models and units
         run: node qa/metar-model-tests.mjs

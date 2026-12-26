@@ -34,8 +34,9 @@ check(flights.includes('Number(f.updatedAt||0)>Number(f.lastReviewedAt||0)'),'Ch
 check(flights.includes("sort==='progress'")&&flights.includes("sort==='date'"),'Saved flight sorting modes missing');
 check(flights.includes('window.PilotDeskFlights?.write'),'Saved flights should use the shared flight store when available');
 
-check(brief.includes('lastReviewedAt:reviewedAt'),'Successful brief review is not persisted');
-check(brief.includes('PilotDeskFlights?.upsert'),'Flight brief review does not use the shared flight store');
+check(store.includes('all[index]={...current,lastReviewedAt}'),'Successful brief review must update only the current saved record');
+check(brief.includes('PilotDeskFlights?.markReviewed?.(f,reviewedAt)'),'Flight brief review must use the snapshot-checked shared store');
+check(store.includes('reviewVersion(current)!==reviewVersion(snapshot)'),'Brief must not overwrite a concurrently edited saved flight');
 check(store.includes('pilotdesk:flights-changed'),'Shared flight store change signal missing');
 check(journey.includes("pd-flight-progress:"),'Saved Flights progress must share the seven-step workflow state');
 

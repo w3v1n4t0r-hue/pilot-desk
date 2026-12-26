@@ -145,9 +145,17 @@
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;suspend()},{threshold:0}).observe(root);
   document.addEventListener('visibilitychange',suspend);window.addEventListener('pageshow',sync);
   root.querySelectorAll('[data-scene-poster]').forEach(image=>{const fail=()=>{image.hidden=true;image.closest('[data-hero-scene]').querySelector('.hp-scene-unavailable').hidden=false};image.addEventListener('error',fail);if(image.complete&&!image.naturalWidth)fail()});
-  const chart=new Image();
-  chart.onerror=()=>root.querySelectorAll('[data-hero-scene=plan] .hp-scene-unavailable').forEach(message=>{message.hidden=false});
-  chart.src='/assets/hero-scenes/orlando-sectional.webp';
+  // Match the paper's CSS art direction instead of probing the desktop image
+  // on every phone. Ignore a probe that finishes after a viewport change.
+  const chartMedia=matchMedia('(max-width:650px)');
+  let chartProbe;
+  function checkChart(){
+    const image=new Image();chartProbe=image;
+    const show=failed=>{if(chartProbe===image)root.querySelectorAll('[data-hero-scene=plan] .hp-scene-unavailable').forEach(message=>{message.hidden=!failed})};
+    image.onload=()=>show(false);image.onerror=()=>show(true);
+    image.src=chartMedia.matches?'/assets/hero-scenes/orlando-sectional-mobile.webp':'/assets/hero-scenes/orlando-sectional.webp';
+  }
+  chartMedia.addEventListener('change',checkChart);checkChart();
   const header=document.querySelector('.topbar');
   if(header)new ResizeObserver(()=>root.style.setProperty('--hp-header-height',header.getBoundingClientRect().height+'px')).observe(header);
   enter(slides[0]);sync();

@@ -20,6 +20,7 @@ on:
       - assets/share-enhance.js
       - assets/analytics.js
       - scripts/submit-indexnow.py
+      - scripts/indexnow-preflight.sh
       - scripts/prepare-astro-public.mjs
       - scripts/generate-auto-sitemap.mjs
       - c731d63e44f2d52fcd122041601cfb22.txt
@@ -73,33 +74,36 @@ jobs:
         if: steps.submitted.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
-          echo "ready=false" >> "$GITHUB_OUTPUT"
-          echo "payload_mode=local" >> "$GITHUB_OUTPUT"
-
-          probe_live() {
-            key_body=$(curl -fsSL --max-time 15 https://www.pilot-desk.com/c731d63e44f2d52fcd122041601cfb22.txt || true)
-            sitemap_body=$(curl -fsSL --max-time 15 https://www.pilot-desk.com/sitemap.xml || true)
-            [ "$key_body" = "c731d63e44f2d52fcd122041601cfb22" ] && echo "$sitemap_body" | grep -q "<urlset"
-          }
+          source scripts/indexnow-preflight.sh
+          printf 'ready=false\npayload_mode=local\n' >> "$GITHUB_OUTPUT"
 
           if [ "$GITHUB_EVENT_NAME" != "push" ]; then
             if probe_live; then
               echo "Production key and sitemap are live; using deployed sitemaps."
-              echo "ready=true" >> "$GITHUB_OUTPUT"
-              echo "payload_mode=live" >> "$GITHUB_OUTPUT"
+              printf 'ready=true\npayload_mode=live\n' >> "$GITHUB_OUTPUT"
             else
+              status=$?
+              if [ "$status" -eq 2 ]; then exit 0; fi
               echo "Production could not be verified; skipping IndexNow safely."
             fi
             exit 0
           fi
 
           for i in $(seq 1 20); do
-            revision=$(curl -fsSL --max-time 15 -H "Cache-Control: no-cache" "https://www.pilot-desk.com/deploy-commit.txt?revision=$GITHUB_SHA" || true)
-            if [ "$revision" = "$GITHUB_SHA" ] && probe_live; then
-              echo "ready=true" >> "$GITHUB_OUTPUT"
-              exit 0
+            if probe_200 "$base/deploy-commit.txt?revision=$GITHUB_SHA" -H "Cache-Control: no-cache"; then
+              revision=$(<"$body")
+              if [ "$revision" = "$GITHUB_SHA" ] && probe_live; then
+                echo "ready=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              else
+                status=$?
+                if [ "$status" -eq 2 ]; then exit 0; fi
+              fi
+            else
+              status=$?
+              if [ "$status" -eq 2 ]; then exit 0; fi
             fi
-            sleep 15
+            if [ "$i" -lt 20 ]; then sleep 15; fi
           done
           echo "The expected Cloudflare revision is not live; skipping IndexNow for this run."
 
@@ -125,12 +129,8 @@ jobs:
         if: (steps.submitted.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch') && steps.deploy.outputs.ready == 'true'
         shell: bash
         run: |
-          for i in $(seq 1 10); do
-            body=$(curl -fsSL --max-time 15 https://www.pilot-desk.com/c731d63e44f2d52fcd122041601cfb22.txt || true)
-            if [ "$body" = "c731d63e44f2d52fcd122041601cfb22" ]; then echo "IndexNow key is live"; exit 0; fi
-            sleep 15
-          done
-          echo "IndexNow key file is not live yet"; exit 1
+          source scripts/indexnow-preflight.sh
+          verify_key
 
       - name: Submit canonical URLs
         if: (steps.submitted.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch') && steps.deploy.outputs.ready == 'true'

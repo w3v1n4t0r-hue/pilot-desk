@@ -21,12 +21,12 @@ console.log('Map ruler checks passed: known distances and true bearings, datelin
 // Exercise the actual ruler controls with chart events; plotting must stay separate.
 const vm=await import('node:vm'),fs=await import('node:fs');
 const nodes=new Map(),chartEvents={},drawn=[];
-const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:false,textContent:'',style:{},attrs:{},handlers:{},setAttribute(key,value){this.attrs[key]=value},getAttribute(key){return this.attrs[key]},addEventListener(type,fn){this.handlers[type]=fn},querySelector:selector=>node(selector),appendChild(){},focus(){},click(){this.handlers.click?.()}});return nodes.get(id)};
+const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:false,textContent:'',style:{},attrs:{},handlers:{},setAttribute(key,value){this.attrs[key]=value},getAttribute(key){return this.attrs[key]},addEventListener(type,fn){this.handlers[type]=fn},querySelector:selector=>node(selector),appendChild(){},getClientRects(){return this.hidden?[]:[{}]},focus(){this.focused=true},click(){this.handlers.click?.()}});return nodes.get(id)};
 const group={clearLayers(){drawn.length=0},addTo(){return this}};
 const map={on(type,fn){chartEvents[type]=fn}};
 let routeWrites=0;
 const document={readyState:'complete',getElementById:id=>node(id),querySelector:selector=>selector==='.rp-map-toolbar'?{insertBefore(){}}:node(selector),createElement:()=>node('new-'+nodes.size),addEventListener(){}};
-const window={PilotDeskRoutePlanner:{getMap:()=>map,setRoute:()=>routeWrites++},L:{layerGroup:()=>group,DomEvent:{disableClickPropagation(){},disableScrollPropagation(){}},circleMarker:()=>({addTo(){drawn.push('point')}}),polyline:()=>({addTo(){drawn.push('line')}})}};
+let escape;const window={addEventListener(type,fn,capture){if(type==='keydown'){assert.equal(capture,true);escape=fn}},PilotDeskRoutePlanner:{getMap:()=>map,setRoute:()=>routeWrites++},L:{layerGroup:()=>group,DomEvent:{disableClickPropagation(){},disableScrollPropagation(){}},circleMarker:()=>({addTo(){drawn.push('point')}}),polyline:()=>({addTo(){drawn.push('line')}})}};
 const context={window,document};vm.createContext(context);vm.runInContext(fs.readFileSync('assets/map-tools.js','utf8'),context);
 const measureButton=[...nodes.values()].find(value=>value.id==='rpMeasure');
 const plot=node('rpPlotMode');plot.setAttribute('aria-pressed','true');plot.addEventListener('click',()=>{plot.setAttribute('aria-pressed','false')});
@@ -39,4 +39,8 @@ assert.equal(routeWrites,0);
 assert.deepEqual(drawn,['point','point','line']);
 node('[data-measure-reset]').click();assert.equal(drawn.length,0);
 node('[data-measure-close]').click();assert.equal(measureButton.getAttribute('aria-pressed'),'false');
+measureButton.hidden=true;measureButton.click();let prevented=false,stopped=false;
+escape({key:'Escape',preventDefault(){prevented=true},stopImmediatePropagation(){stopped=true}});
+assert.ok(prevented&&stopped);assert.equal(node('rpRouteActions').focused,true);
+assert.equal(measureButton.getAttribute('aria-pressed'),'false');
 console.log('Ruler interaction checks passed: plot-mode isolation, two-click result, reset, and close.');

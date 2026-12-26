@@ -57,9 +57,22 @@ function paperChart() {
   const anchor = new THREE.Group(); anchor.position.set(-4, 8 / 3, 0); group.add(anchor);
   let loaded, failed;
   const assetsReady = new Promise((resolve, reject) => { loaded = resolve; failed = reject; });
-  const map = new THREE.TextureLoader().load('/assets/hero-scenes/orlando-sectional.webp', loaded, undefined, failed);
-  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const front = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  const chartMedia=matchMedia('(max-width:650px)'),loader=new THREE.TextureLoader();
+  const desktopChart='/assets/hero-scenes/orlando-sectional.webp';
+  let small=chartMedia.matches,upgrading=false;
+  const map=loader.load(small?'/assets/hero-scenes/orlando-sectional-mobile.webp':desktopChart,loaded,undefined,failed);
+  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+  const front=new THREE.MeshBasicMaterial({map,toneMapped:false});
+  function upgradeChart(){
+    // A phone can rotate into the wider layout. Retain the working texture
+    // until the larger image is ready; never replace it with a failed image.
+    if(!small||chartMedia.matches||upgrading)return;
+    upgrading=true;
+    const replacement=loader.load(desktopChart,()=>{
+      const previous=front.map;front.map=replacement;front.needsUpdate=true;small=false;upgrading=false;previous.dispose();
+    },undefined,()=>{upgrading=false;replacement.dispose()});
+    replacement.colorSpace=THREE.SRGBColorSpace;replacement.anisotropy=4;
+  }
   const back = new THREE.MeshStandardMaterial({ color: 0xe6e1cf, roughness: .95 });
   let previousColumn = anchor;
   for (let col = 0; col < 4; col++) {
@@ -74,7 +87,7 @@ function paperChart() {
       mesh(geometry, [back, back, back, back, front, back], hinge, [pw / 2, -ph / 2, 0]);
     }
   }
-  return { scene, assetsReady, camera: [0, 0, 8], cover: true, update(time, age) {
+  return { scene, assetsReady, camera: [0, 0, 8], cover: true, layout:upgradeChart, update(time, age) {
     for (const hinge of hinges) hinge.group.rotation[hinge.axis] = hinge.angle * (1 - ease((age - hinge.delay) / hinge.duration));
   } };
 }
@@ -267,7 +280,7 @@ export function initHeroScenes() {
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 50);
   const factories = { plan: paperChart, tools: flightComputer, weather: weatherWorld, learn: trainingWorld };
   const worlds = new Map();
-  let active = null, host = null, previous = 0, time = 0, age = 0, running = false;
+  let active = null, host = null, previous = 0, time = 0, age = 0, running = false, warmTimer=0;
   const stats = root._heroSceneStats = { frames: 0, running: false };
 
   function getWorld(name) {
@@ -334,6 +347,7 @@ else if (root.dataset.transitioning !== 'true' && slide?.classList.contains('is-
     const nextHost = hosts[Number(root.dataset.heroIndex || 0)];
     const next = nextHost?.dataset.heroScene;
     if (host !== nextHost) {
+      clearTimeout(warmTimer);warmTimer=0;
       if (host && active) { renderer.render(active.scene, camera); freeze(host); }
       host?.classList.remove('has-webgl');
       host = nextHost;
@@ -356,6 +370,7 @@ else if (root.dataset.transitioning !== 'true' && slide?.classList.contains('is-
       if (root.dataset.transitioning === 'true') {const name=host.dataset.heroScene;root.querySelectorAll('[data-hero-clone] [data-hero-scene]').forEach(edge=>{if(edge.dataset.heroScene===name)freeze(edge)});}
     }
     root.dataset.webgl = 'ready';
+    scheduleNext();
   }
   new ResizeObserver(() => { resize(); if (!running && active) render(performance.now()); }).observe(root.querySelector('.hp-viewport'));
   root.addEventListener('hero:state', sync);
@@ -367,11 +382,22 @@ else if (root.dataset.transitioning !== 'true' && slide?.classList.contains('is-
   });
   canvas.addEventListener('webglcontextrestored', () => { canvas.hidden = false; running = false; host?.classList.add('has-webgl'); sync(); });
   window.addEventListener('pagehide', () => { renderer.setAnimationLoop(null); running = false; });
-  const names = ['tools', 'weather', 'learn'];
-  const warmNext = () => {
-    if (!names.length || document.hidden || root.classList.contains('is-suspended') || root.dataset.scenePaused === 'true') return;
-    getWorld(names.shift()).prepared.finally(() => setTimeout(warmNext, 120));
-  };
-  setTimeout(warmNext, 1800);
+  function canWarm(){
+    return !!active && !document.hidden && !root.classList.contains('is-suspended') &&
+      root.dataset.scenePaused!=='true' && root.dataset.transitioning!=='true' &&
+      !navigator.connection?.saveData;
+  }
+  function scheduleNext(){
+    // Only prewarm the scene actually next in the carousel. In particular a
+    // first-time Plan visitor must not download the 3.6 MB Learn model.
+    if(!canWarm()){clearTimeout(warmTimer);warmTimer=0;return}
+    const nextHost=hosts[(hosts.indexOf(host)+1)%hosts.length],next=nextHost?.dataset.heroScene;
+    if(!next||worlds.has(next)||warmTimer)return;
+    warmTimer=setTimeout(()=>{
+      warmTimer=0;
+      if(canWarm()&&hosts[(hosts.indexOf(host)+1)%hosts.length]===nextHost&&!worlds.has(next))getWorld(next);
+    },1800);
+  }
+  window.addEventListener('pagehide',()=>{clearTimeout(warmTimer);warmTimer=0});
   sync();
 }

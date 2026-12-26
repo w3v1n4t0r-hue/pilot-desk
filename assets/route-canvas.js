@@ -33,6 +33,7 @@ function boot(){
    const draft=$('rpDraftNotice');if(draft&&draft.parentElement!==more)more.prepend(draft);
    const aircraft=$('rpAircraft')?.closest('label');if(aircraft&&aircraft.parentElement!==settings){const wrap=aircraft.closest('.rp-aircraft-tools');settings.prepend(aircraft);if(wrap)more.append(wrap)}
    const save=$('rpSaveFlight');if(save&&save.parentElement!==head){save.textContent='Save';save.setAttribute('aria-label','Save flight');head.insertBefore(save,build);}
+   const review=$('pdReviewFlight');if(review&&review.parentElement!==middle)middle.append(review);
    const measure=$('rpMeasure');if(measure&&measure.parentElement!==originalActions)originalActions.append(measure);
    const status=$('rpMapStatus');if(status&&status.parentElement!==$('rpMap'))$('rpMap').append(status);
    const selector=$('rpChartLayer')?.closest('label'),layers=$('rpLayersToggle'),brief=$('rpBriefToggle'),focus=$('rpFullscreen');for(const node of [selector,layers,brief,focus].filter(Boolean)){if(node.parentElement!==toolbar)toolbar.append(node)}
